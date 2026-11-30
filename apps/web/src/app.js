@@ -600,7 +600,7 @@ function updatePositionRequest(){
 
 
 
- const shown=displayPosition(d);
+ const shown=displayPosition(d,Date.now(),selected());
 
 
 
@@ -1029,7 +1029,7 @@ function options(select,items,value){select.replaceChildren();for(const [id,labe
 
 
 
-let overviewFollowPoint=null,overviewFollowType=null,overviewEstimateVisible=false;
+let overviewFollowPoint=null,overviewFollowType=null,overviewEstimateVisible='';
 
 
 
@@ -1061,7 +1061,7 @@ function renderMap(m){
 
 
 
-  if(m!==overviewMap){m.profile(p,data());return;}
+  if(m!==overviewMap){m.profile(p,{...data(),position:displayPosition(data(),Date.now(),p)});return;}
 
 
 
@@ -1085,13 +1085,12 @@ function renderMap(m){
 
 
 
-  const current=data(),point=displayPosition(current);overviewEstimateVisible=!!point?.approximate;
+  const current=data(),point=displayPosition(current,Date.now(),selected());overviewEstimateVisible=point?.approximate?(point.locationSource||'mobile'):'';
 
 
 
   labelLayer();
-
-
+  const wifiLabel=$('#home-wifi-map-estimate');wifiLabel.hidden=point?.locationSource!=='homeWifi';wifiLabel.textContent=point?.locationSource==='homeWifi'?'Wi-Fi-estimat ved hjemmet · område 20 m · '+ageText(point.timestamp):'';
 
   m.profile(p,{...current,position:point},{showRoute,showHome,showDistanceLine:showDistanceLine&&!point?.approximate,showRings});
 
@@ -1105,7 +1104,7 @@ function renderMap(m){
 
 
 
-   if(key!==overviewFollowPoint){overviewFollowPoint=key;if(overviewFollowType!==!!point.approximate){m.center(point);overviewFollowType=!!point.approximate;}else m.follow(point);}
+   if(key!==overviewFollowPoint){overviewFollowPoint=key;if(overviewFollowType!==(point.approximate?(point.locationSource||'mobile'):'')){m.center(point);overviewFollowType=point.approximate?(point.locationSource||'mobile'):'';}else m.follow(point);}
 
 
 
@@ -1195,7 +1194,7 @@ function showPage(name){
 
 
 
-   const profile=selected(),point=displayPosition(data());
+   const profile=selected(),point=displayPosition(data(),Date.now(),selected());
 
 
 
@@ -1409,7 +1408,7 @@ function refreshTrackerData(){
  $('#history-description').textContent=isLinked()?(d.historyAvailable?'Vælg i dag, i går eller en periode på højst 31 dage. Datoer og klokkeslæt er dansk tid.':'Dagens historik kunne ikke hentes. Prøv igen senere.'):'En opdigtet rute viser, hvordan positionshistorikken kan fungere.';
  $('#point-count').textContent=d.route.length;
  $('#trip-distance').textContent=isLinked()&&d.route.length<2?'—':formatDistance(routeAnalysis(d.route).meters);
- $('#navigate').hidden=displayPosition(d)?.approximate===true||!d.position;
+ $('#navigate').hidden=displayPosition(d,Date.now(),selected())?.approximate===true||!d.position;
  if(d.position)$('#navigate').href=`https://www.google.com/maps/search/?api=1&query=${d.position.lat},${d.position.lon}`;
  restSession.sync();
  if(currentPage==='kort')renderMap(overviewMap);
@@ -1481,7 +1480,8 @@ function updateAge(){
 
 
 
- if(overviewEstimateVisible!==!!displayPosition(d)?.approximate)renderMap(overviewMap);
+ const currentEstimate=displayPosition(d,Date.now(),selected());
+ if(overviewEstimateVisible!==(currentEstimate?.approximate?(currentEstimate.locationSource||'mobile'):'')){renderMap(overviewMap);if(currentPage==='soeg'){renderMap(searchMap);updateSearch();}}
 
 
 
@@ -1497,7 +1497,7 @@ function updateAge(){
 
 
 
- const displayed=displayPosition(d),mobileText=approximateText(displayed);
+ const displayed=currentEstimate,mobileText=approximateText(displayed);
 
 
 
@@ -1521,7 +1521,7 @@ function updateAge(){
 
 
 
-  $('#search-age').textContent=live?gpsInfo.detail:'Der er endnu ingen eksempelposition.';
+  $('#search-age').textContent=displayed?.locationSource==='homeWifi'?'Hjemmets Wi-Fi målt '+ageText(displayed.timestamp)+'. Viser et anslået hjemmeområde.':live?gpsInfo.detail:'Der er endnu ingen eksempelposition.';
 
 
 
@@ -1550,6 +1550,7 @@ function updateAge(){
 
 
   (live?'Position registreret ':'Eksempelposition registreret ')+text+'.';
+ if(displayed?.locationSource==='homeWifi')$('#search-age').textContent='Hjemmets Wi-Fi målt '+ageText(displayed.timestamp)+'. Viser et anslået hjemmeområde.';
 
 
 
@@ -1565,7 +1566,8 @@ function updateSearch(){
 
 
 
-  const target=data().position;
+  const shown=displayPosition(data(),Date.now(),selected()),target=shown?.locationSource==='homeWifi'?shown:data().position;
+  if(target?.locationSource==='homeWifi'){$('#search-distance').textContent='Ved hjemmet';$('#search-home-distance').textContent='Wi-Fi-estimat ved det gemte hjemmepunkt';$('#direction-text').textContent=approximateText(target);$('#movement-text').textContent='Wi-Fi angiver ikke bevægelsesretning.';$('#compass-arrow').style.opacity='.25';searchMap?.clearPhone();return;}
 
 
 
@@ -1665,7 +1667,7 @@ function labelLayer(){
 
 
 
- document.querySelectorAll('.map-caption').forEach(e=>e.textContent=chosenLayer==='demo'?'SKEMATISK EKSEMPEL · IKKE GEOGRAFISK KORT':(isLinked()?(e.closest('#kort')&&overviewEstimateVisible?'GEOGRAFISK KORT · OMTRENTLIG MOBILPLACERING':'GEOGRAFISK KORT · SENEST KENDTE GPS-POSITION'):'GEOGRAFISK KORT · POSITIONER ER EKSEMPLER'));
+ document.querySelectorAll('.map-caption').forEach(e=>e.textContent=chosenLayer==='demo'?'SKEMATISK EKSEMPEL · IKKE GEOGRAFISK KORT':(isLinked()?(e.closest('#kort')&&overviewEstimateVisible?(overviewEstimateVisible==='homeWifi'?'GEOGRAFISK KORT · WI-FI-ESTIMAT VED HJEMMET':'GEOGRAFISK KORT · OMTRENTLIG MOBILPLACERING'):'GEOGRAFISK KORT · SENEST KENDTE GPS-POSITION'):'GEOGRAFISK KORT · POSITIONER ER EKSEMPLER'));
 
 
 
@@ -1765,7 +1767,7 @@ $('#fit-route').onclick=async()=>{
 
 
 
-  $('#follow-tracker').checked=true;overviewMap?.center(displayPosition(data()));
+  $('#follow-tracker').checked=true;overviewMap?.center(displayPosition(data(),Date.now(),selected()));
 
 
 
@@ -2890,11 +2892,11 @@ $('#toggle-map-info').onclick=()=>{const card=$('.status-card'),expanded=card.cl
 
 
 
-$('#follow-tracker').onchange=()=>{overviewFollowPoint=null;if($('#follow-tracker').checked)overviewMap?.center(displayPosition(data()));};
+$('#follow-tracker').onchange=()=>{overviewFollowPoint=null;if($('#follow-tracker').checked)overviewMap?.center(displayPosition(data(),Date.now(),selected()));};
 
 
 
-$('#fit').onclick=$('#center-loui').onclick=()=>{const point=displayPosition(data());if(!point)return toast('Der er ingen position endnu.');$('#follow-tracker').checked=true;overviewFollowPoint=null;overviewMap?.center(point);};
+$('#fit').onclick=$('#center-loui').onclick=()=>{const point=displayPosition(data(),Date.now(),selected());if(!point)return toast('Der er ingen position endnu.');$('#follow-tracker').checked=true;overviewFollowPoint=null;overviewMap?.center(point);};
 
 
 

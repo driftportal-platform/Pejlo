@@ -36,11 +36,11 @@ export function createMap(id, {notice, onHome, onManual, onTracker} = {}) {
     profile(p,data,{showRoute=true,showHome=true,history=false,showDistanceLine=false,showRings=false}={}) {
       markers.clearLayers();path.clearLayers();homeLayer.clearLayers();
       if(data.position?.approximate){
-        const estimate=L.circle([data.position.lat,data.position.lon],{radius:data.position.accuracy,color:'#a56b10',weight:2,dashArray:'5 5',fillColor:'#d9a641',fillOpacity:.16}).addTo(markers);
+        const estimate=L.circle([data.position.lat,data.position.lon],{radius:data.position.displayRadius??data.position.accuracy,color:'#a56b10',weight:2,dashArray:'5 5',fillColor:'#d9a641',fillOpacity:.16}).addTo(markers);
         estimate.bindTooltip(approximateText(data.position));
       }
       if(data.position){
-        const title=p.name+(data.position.approximate?' · omtrentlig mobilplacering':history?' · historisk punkt':data.source==='traccar'?' · seneste position':' · eksempelposition');
+        const title=p.name+(data.position.locationSource==='homeWifi'?' · Wi-Fi-estimat ved hjemmet':data.position.approximate?' · omtrentlig mobilplacering':history?' · historisk punkt':data.source==='traccar'?' · seneste position':' · eksempelposition');
         const marker=L.marker([data.position.lat,data.position.lon],{
           icon:p.photo?photoIcon(p.photo):markerIcon(types[p.type].icon),
           title:onTracker?'Vis oplysninger om '+p.name:title
@@ -81,7 +81,7 @@ export function createMap(id, {notice, onHome, onManual, onTracker} = {}) {
     center(point){if(point){map.invalidateSize();if(point.approximate){
       // Circle.getBounds() needs an attached/projected Leaflet layer. Geographic
       // bounds work before rendering too, without creating a second map circle.
-      const bounds=L.latLng(point.lat,point.lon).toBounds(point.accuracy*2);
+      const bounds=L.latLng(point.lat,point.lon).toBounds((point.displayRadius??point.accuracy)*2);
       map.fitBounds(bounds,{padding:[35,35],maxZoom:18,animate:false});
     }else map.setView([point.lat,point.lon],18);}},
     clearPhone(){phone.clearLayers();},
