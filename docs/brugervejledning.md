@@ -1,4 +1,4 @@
-# Pejlo brugervejledning – 0.8.101
+# Pejlo brugervejledning – 0.8.102
 
 Opdateret 1. december 2026. Skærmbilleder og gamle versionsnoter kan vise tidligere menuer. Denne vejledning beskriver kodeversion 0.8.93; kontrollér versionen i den app, du har åbnet.
 
@@ -127,3 +127,5 @@ Planlagt hvile vises særskilt i hvileloggen og stopper ved ignitionOn, godkendt
 Den lange placeringsforklaring under kortet er fjernet. Tryk på Wi-Fi-ikonet for hjemmecirklens forklaring; oplysninger om en omtrentlig mobilplacering findes ved GPS-ikonet.
 
 Ved aktivitet får nyere, brugbar GPS nu forrang over en dateret Wi-Fi-hjemmevisning. Både ignitionOn og den godkendte GPS-position skal være højst fem minutter gamle og nyere end Wi-Fi-målingen. GPS kræver mindst seks rapporterede satellitter, kendt batteridrift og højst 25 meters angivet nøjagtighed, hvis den findes. En position, der afventer bekræftelse eller er markeret usikker, bruges ikke til denne regel. Derfor kan også små positionsændringer ved hjemmet vises, uden at der først kræves 40 meters afstand og to målinger med ganghastighed. IgnitionOn alene er stadig ikke en position. En frisk Wi-Fi-scanning bevarer den eksisterende prioritet. Hvile, geofence, rapporteringsinterval og rå GPS-data ændres ikke.
+
+På kortet er der nu en opdateringsknap med cirkelpile ved siden af centrer-knappen. Den bruger Bed om ny position, som stadig findes i kortmenuen. Ikonet roterer under afsendelse og mens der ventes på position, i højst 90 sekunder efter forespørgslen. Der vises en kort besked om afsendelse, kø eller fejl, og en ny GPS-position bekræftes særskilt. En afsendt forespørgsel garanterer ikke en ny GPS-måling eller en Wi-Fi-scanning. Samme adgangsrettigheder som før gælder.

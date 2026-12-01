@@ -1,0 +1,5 @@
+Pejlo 0.8.102 - upload over 0.8.101 som normalt.
+Bevar mappestruktur og MapTiler-nøgle.
+Ny firkantet Bed om ny position-knap ved centrer-knappen på kortet.
+449 tests bestået. Ingen ændring af hvilebetingelser.
+Læs docs/OPDATERING-0.8.102.md.

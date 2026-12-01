@@ -1,11 +1,12 @@
 # Versionsoversigt og dokumentationsrutine
 
-Gældende kode: **0.8.101**. Dokumentationen er samlet 1. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
+Gældende kode: **0.8.102**. Dokumentationen er samlet 1. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
 
 ## Seneste ændringer
 
 | Version | Ændring | Note |
 | --- | --- | --- |
+| 0.8.102 | Bed om ny position direkte på kortet ved centrer-knappen | [Detaljer](OPDATERING-0.8.102.md) |
 | 0.8.101 | Gammel Wi-Fi-hjemmevisning slipper ved frisk aktivitet og brugbar GPS | [Detaljer](OPDATERING-0.8.101.md) |
 | 0.8.100 | Ugeplan for hvile i dansk tid og forklaring flyttet fra under kortet til ikoner | [Detaljer](OPDATERING-0.8.100.md) |
 | 0.8.99 | IgnitionOn har forrang over GPS-ro/dvale, og hvile genstarter efter Off og ny ro | [Detaljer](OPDATERING-0.8.99.md) |

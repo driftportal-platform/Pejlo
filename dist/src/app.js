@@ -448,7 +448,7 @@ function updatePositionRequest(){
 
 
 
-   request.message='Ny GPS-position modtaget.';
+   request.message='Ny GPS-position modtaget.';toast(request.message);
 
 
 
@@ -480,7 +480,12 @@ function updatePositionRequest(){
 
 
 
-  button.disabled=!!request?.sending;
+  const waiting=Number.isFinite(request?.requestedAt)&&!request.queued&&Date.now()-request.requestedAt>=0&&Date.now()-request.requestedAt<90000;
+  button.disabled=!!request?.sending||waiting;
+  button.setAttribute('aria-busy',button.disabled?'true':'false');
+  if(button.id==='map-request-position'){
+   const label=request?.message||'Bed om ny position';button.title=label;button.setAttribute('aria-label',request?.message?'Bed om ny position. '+label:label);
+  }
 
 
 
@@ -766,6 +771,7 @@ async function requestTrackerPosition(){
 
 
   request.message=request.queued?'Traccar har sat forespørgslen i kø.':'Forespørgsel sendt. Afventer ny GPS-position.';
+  if(gen===sessionGeneration&&selected()?.trackerId===identifier)toast(request.message);
 
 
 
@@ -773,7 +779,7 @@ async function requestTrackerPosition(){
 
 
 
- }catch(error){request.message=error.name==='TimeoutError'?'Traccar nåede ikke at bekræfte forespørgslen.':error.message;}
+ }catch(error){request.message=error.name==='TimeoutError'?'Traccar nåede ikke at bekræfte forespørgslen.':error.message;if(gen===sessionGeneration&&selected()?.trackerId===identifier)toast(request.message);}
 
 
 
