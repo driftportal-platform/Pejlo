@@ -1,11 +1,12 @@
 # Versionsoversigt og dokumentationsrutine
 
-Gældende kode: **0.8.97**. Dokumentationen er samlet 1. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
+Gældende kode: **0.8.98**. Dokumentationen er samlet 1. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
 
 ## Seneste ændringer
 
 | Version | Ændring | Note |
 | --- | --- | --- |
+| 0.8.98 | Trackeraktivitet ved månen, med play ved On og pause ved Off | [Detaljer](OPDATERING-0.8.98.md) |
 | 0.8.97 | Centreret sigtekorn, hvileknap på kortet og hvileindstillinger i kortmenuen | [Detaljer](OPDATERING-0.8.97.md) |
 | 0.8.96 | Wi-Fi-tekst fjernet fra kortet; forklaring ved tryk på ikonet | [Detaljer](OPDATERING-0.8.96.md) |
 | 0.8.95 | Ekstra trackeraktivitetsikon med ignitionOn/Off uden GPS | [Detaljer](OPDATERING-0.8.95.md) |

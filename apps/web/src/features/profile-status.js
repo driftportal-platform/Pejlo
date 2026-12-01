@@ -10,9 +10,9 @@ import {gpsStatus} from '../shared/gps-status.js';
 const fresh=(at,now,age=300000)=>Number.isFinite(at)&&at<=now+10000&&now-at<=age;
 export function profileStatuses(data,profile,now=Date.now()){
  const item=(key,symbol,label,tone='unknown',detail='Ukendt')=>({key,symbol,label,tone,detail});
- const items=[item('sleep','moon','Hvile'),item('active','pulse','Bevægelse'),item('gps','satellite','GPS'),item('mobile','mobile','Mobilnet'),item('wifi','wifi','Wi-Fi'),item('battery','battery','Batteri'),item('ignition','motion','Trackeraktivitet'),item('charging','charge','Opladning')];
+ const items=[item('sleep','moon','Hvile'),item('ignition','motion','Trackeraktivitet'),item('active','pulse','Bevægelse'),item('gps','satellite','GPS'),item('mobile','mobile','Mobilnet'),item('wifi','wifi','Wi-Fi'),item('battery','battery','Batteri'),item('charging','charge','Opladning')];
  if(!profile?.trackerId||data?.source!=='traccar'||data?.device?.identifier!==profile.trackerId)return items;
- const [sleep,active,gps,mobile,wifi,battery,ignition,charging]=items,t=data.telemetry,offline=data.device.status==='offline',mode=reportStatus(data,now);
+ const [sleep,ignition,active,gps,mobile,wifi,battery,charging]=items,t=data.telemetry,offline=data.device.status==='offline',mode=reportStatus(data,now);
  const activity=petActivityStatus(data,profile,now);
  sleep.detail=activity.detail+' '+mode.note;
  if(activity.state==='rest')sleep.tone='good';
@@ -58,14 +58,14 @@ export function profileStatuses(data,profile,now=Date.now()){
 }
 function statusIcon(s){
  const svg=paths=>'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
- if(s.key==='ignition')return svg(s.state==='on'?'<circle cx="12" cy="12" r="3"/><path d="M6.5 6.5a8 8 0 0 0 0 11M17.5 6.5a8 8 0 0 1 0 11M3 3a13 13 0 0 0 0 18M21 3a13 13 0 0 1 0 18"/>':s.state==='off'?'<circle cx="12" cy="12" r="9"/><path d="M9 8v8M15 8v8"/>':'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>');
+ if(s.key==='ignition')return svg('<circle cx="12" cy="12" r="9"/>'+(s.state==='on'?'<path d="M10 7.5 16 12l-6 4.5Z" fill="currentColor" stroke="none"/>':s.state==='off'?'<path d="M9 8v8M15 8v8"/>':'<path d="M8 12h8"/>'));
  if(s.key==='battery')return svg('<rect x="1" y="6" width="19" height="12" rx="3"/><path d="M23 10v4"/>'+(s.charging&&s.percent!==100?[0,1,2].map(i=>'<rect class="battery-charge-step battery-charge-step-'+i+'" x="'+(3+i*5.2)+'" y="8" width="4" height="8" rx=".7" fill="currentColor" stroke="none"/>').join(''):Number.isFinite(s.percent)?'<rect x="3" y="8" width="'+Math.max(0,Math.min(100,s.percent))*15/100+'" height="8" rx="1" fill="currentColor" stroke="none"/>':'<path d="M7 12h7" opacity=".4"/>'));
  if(s.key==='mobile')return svg([0,1,2,3].map(i=>'<path d="M'+(3+i*6)+' 20v-'+(3+i*5)+'" stroke-width="3.5" opacity="'+(s.tone!=='unknown'&&i<(s.level||0)?1:.22)+'"/>').join(''));
  if(s.key==='wifi')return svg(['<circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/>','<path d="M8.5 16a5.5 5.5 0 0 1 7 0"/>','<path d="M5 12a11 11 0 0 1 14 0"/>','<path d="M2 8a16 16 0 0 1 20 0"/>'].map((path,i)=>'<g opacity="'+(s.tone!=='unknown'&&i<=(s.level||0)?1:.22)+'">'+path+'</g>').join(''));
  return icon(s.symbol,21);
 }
 export const statusHelp={
- ignition:'Trackeraktivitet bruger ignitionOn som tegn på aktivitet og ignitionOff som tegn på ro, også uden GPS. Grønne bølger betyder aktivitet. Blåt pausesymbol betyder ro. Efter fem minutter vises sidste status dæmpet gult med alder; efter en time, ved konflikt, offline eller opladning er aktiviteten ukendt. Det er et vejledende signal fra trackeren og beviser ikke, at Loui går eller sover.',
+ ignition:'Trackeraktivitet bruger ignitionOn som tegn på aktivitet og ignitionOff som tegn på ro, også uden GPS. Grønt playtegn betyder aktivitet. Blåt pausesymbol betyder ro. Efter fem minutter vises sidste status dæmpet gult med alder; efter en time, ved konflikt, offline eller opladning er aktiviteten ukendt. Det er et vejledende signal fra trackeren og beviser ikke, at Loui går eller sover.',
 
  sleep:'Månen viser mulig hvile ud fra mindst 15 minutters lav GPS-hastighed og positioner inden for 25 meter. Trackeren skal være markeret som påsat og må ikke oplade. Grøn betyder et frisk estimat – ikke målt søvn. Grå betyder, at hvile ikke kan vurderes. En gammel dvalerapport beviser ikke aktuel hvile.',
  active:'Pulsen viser GPS-vurderet bevægelse. Grøn kræver to friske målinger med hastighed og forskydning. Grå betyder, at bevægelse ikke kan bekræftes; det beviser ikke hvile. Rød betyder offline. At trackeren sender rapporter, er ikke i sig selv bevægelse.',

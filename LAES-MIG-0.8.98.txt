@@ -1,0 +1,5 @@
+Pejlo 0.8.98 - upload over 0.8.97.
+Bevar mappestruktur og MapTiler-nøgle.
+Trackeraktivitet ved månen, play ved On og pause ved Off.
+Build og 10 profilstatustests bestået. Ingen ændring af trackerkommandoer eller hvilebetingelser.
+Læs docs/OPDATERING-0.8.98.md.

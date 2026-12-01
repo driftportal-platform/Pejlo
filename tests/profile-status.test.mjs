@@ -40,9 +40,9 @@ test('profile icons have accessible descriptions and are cleared on profile remo
 test('charging animation retains its SVG across age ticks and stops for full, stale, offline or other-profile data',()=>{
  const doc={createElement(){return {dataset:{},attrs:{},writes:0,setAttribute(k,v){this.attrs[k]=v;},set innerHTML(v){this.markup=v;this.writes++;},get innerHTML(){return this.markup;}};}},root={ownerDocument:doc,replaceChildren(...items){this.children=items;}};
  const charging={...data,telemetry:{...data.telemetry,charging:true,battery:10}};
- renderProfileStatus(root,charging,profile,now);const battery=root.children[5];
+ renderProfileStatus(root,charging,profile,now);const battery=root.children[6];
  assert.equal(battery.dataset.charging,'true');assert.equal(battery.dataset.tone,'good');assert.equal((battery.innerHTML.match(/class="battery-charge-step /g)||[]).length,3);assert.match(battery.attrs['aria-label'],/10 %.*Oplader/);
- renderProfileStatus(root,charging,profile,now+1000);assert.equal(root.children[5],battery);assert.equal(battery.writes,1,'one-second clock must not restart the animation');
+ renderProfileStatus(root,charging,profile,now+1000);assert.equal(root.children[6],battery);assert.equal(battery.writes,1,'one-second clock must not restart the animation');
  renderProfileStatus(root,{...charging,telemetry:{...charging.telemetry,battery:100}},profile,now);assert.ok(!battery.innerHTML.includes('battery-charge-step'));assert.match(battery.attrs['aria-label'],/100 %/);
  for(const [d,p,t] of [[charging,profile,now+360000],[{...charging,device:{...data.device,status:'offline'}},profile,now],[charging,{...profile,trackerId:'another'},now],[{...charging,telemetry:{...charging.telemetry,charging:false}},profile,now]]){
   renderProfileStatus(root,d,p,t);assert.equal(battery.dataset.charging,'false');assert.ok(!battery.innerHTML.includes('battery-charge-step'));
@@ -54,7 +54,7 @@ test('icon activation opens an explanation, updates the reading and closes on pr
  const doc={createElement(tag){return {tag,children:[],dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v;},append(...nodes){this.children.push(...nodes);},addEventListener(name,fn){this[name]=fn;},showModal(){this.open=true;},close(){this.open=false;}};}};doc.body=doc.createElement('body');
  const help=createProfileStatusHelp(doc),root=doc.createElement('span');root.ownerDocument=doc;root.replaceChildren=(...nodes)=>root.children=nodes;
  const p={...profile,id:'loui',name:'Loui'};renderProfileStatus(root,data,p,now,help.show);
- root.children[5].onclick();const dialog=doc.body.children[0];assert.equal(dialog.open,true);assert.match(dialog.children[0].children[0].textContent,/Loui.*Batteri/);assert.match(dialog.children[2].textContent,/Animationen viser opladning/);
+ root.children[6].onclick();const dialog=doc.body.children[0];assert.equal(dialog.open,true);assert.match(dialog.children[0].children[0].textContent,/Loui.*Batteri/);assert.match(dialog.children[2].textContent,/Animationen viser opladning/);
  help.update({...data,telemetry:{...data.telemetry,charging:true}},p);assert.equal(dialog.children[1].textContent,'Aktuelt: 80 % · Oplader');
  help.update(data,{...p,id:'another',name:'Hund'});assert.equal(dialog.open,false);
  root.children[0].onclick();assert.equal(dialog.open,true);assert.match(dialog.children[2].textContent,/ikke målt søvn/);
@@ -65,7 +65,7 @@ test('dated home Wi-Fi retains measured strength and age without claiming fresh 
  const at=now+3*60000,s=map(data,profile,at).wifi;
  assert.equal(s.tone,'stale');assert.equal(s.level,2);assert.equal(s.ageLabel,'3 min.');assert.match(s.detail,/-60 dBm.*3 min.*afventer ny scanning/);
  const doc={createElement(){return {dataset:{},setAttribute(){}};}},root={ownerDocument:doc,replaceChildren(...nodes){this.children=nodes;}};
- renderProfileStatus(root,data,profile,at);assert.match(root.children[4].innerHTML,/profile-status-age.*3 min\./);
+ renderProfileStatus(root,data,profile,at);assert.match(root.children[5].innerHTML,/profile-status-age.*3 min\./);
  assert.equal(map(data,profile,now+3600000).wifi.tone,'unknown');
  assert.equal(map({...data,device:{...data.device,status:'offline'}},profile,at).wifi.tone,'unknown');
  const foreign={...data,telemetry:{...data.telemetry,wifiMeasuredAt:at,wifiAccessPoints:[{mac:'28:BD:89:05:5C:47',rssi:-40}]}};
@@ -81,5 +81,7 @@ test('tracker activity follows ignition without GPS and dates unknown, old or ch
  for(const row of [d([]),d([sample(true,now-3600000)]),d([sample(true,now+1000)]),d([sample(true,now-1000,true)]),d([sample(true),sample(false)])])assert.equal(map(row).ignition.tone,'unknown');
  assert.equal(map({...d([sample(true)]),device:{...data.device,status:'offline'}}).ignition.tone,'unknown');
  const doc={createElement(){return {dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v;}};}},root={ownerDocument:doc,replaceChildren(...nodes){this.children=nodes;}};
- renderProfileStatus(root,d([sample(false)]),profile,now);assert.match(root.children[6].attrs['aria-label'],/Trackeraktivitet.*Ro.*ignitionOff/);assert.match(root.children[6].innerHTML,/M9 8v8/);
+ renderProfileStatus(root,d([sample(false)]),profile,now);assert.match(root.children[1].attrs['aria-label'],/Trackeraktivitet.*Ro.*ignitionOff/);assert.match(root.children[1].innerHTML,/M9 8v8/);
+ renderProfileStatus(root,d([sample(true)]),profile,now);assert.match(root.children[1].innerHTML,/M10 7.5 16 12l-6 4.5Z/);
+ assert.match(root.children[0].attrs['aria-label'],/Hvile/);assert.match(root.children[2].attrs['aria-label'],/Bevægelse/);assert.match(root.children[3].attrs['aria-label'],/GPS/);
 });
