@@ -32,7 +32,7 @@ test('the moon shows estimated GPS rest and the pulse no longer treats reporting
 });
 test('profile icons have accessible descriptions and are cleared on profile removal',()=>{
  const doc={createElement(){return {dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v;}};}},root={ownerDocument:doc,replaceChildren(...items){this.children=items;}};
- renderProfileStatus(root,data,profile,now);assert.equal(root.hidden,false);assert.equal(root.children.length,6);
+ renderProfileStatus(root,data,profile,now);assert.equal(root.hidden,false);assert.equal(root.children.length,7);
  for(const child of root.children){assert.equal(child.type,'button');assert.equal(child.attrs['aria-haspopup'],'dialog');assert.ok(child.attrs['aria-label'].includes(':'));assert.match(child.innerHTML,/<svg/);}
  renderProfileStatus(root,null,null,now);assert.equal(root.hidden,true);assert.ok(root.children.every(c=>c.dataset.tone==='unknown'));
 });
@@ -70,4 +70,16 @@ test('dated home Wi-Fi retains measured strength and age without claiming fresh 
  assert.equal(map({...data,device:{...data.device,status:'offline'}},profile,at).wifi.tone,'unknown');
  const foreign={...data,telemetry:{...data.telemetry,wifiMeasuredAt:at,wifiAccessPoints:[{mac:'28:BD:89:05:5C:47',rssi:-40}]}};
  const absent=map(foreign,profile,at).wifi;assert.equal(absent.tone,'bad');assert.equal(absent.level,0);
+});
+
+test('tracker activity follows ignition without GPS and dates unknown, old or charging status',()=>{
+ const sample=(ignition,at=now-1000,charging=false)=>({timestamp:at,valid:false,radio:{at,ignition,charging}});
+ const d=(samples)=>({...data,position:null,restSamples:samples,telemetry:{...data.telemetry,satellites:0}});
+ assert.equal(map(d([sample(true)])).ignition.tone,'good');assert.equal(map(d([sample(false)])).ignition.tone,'calm');
+ assert.match(map(d([sample(false)])).ignition.detail,/ignitionOff.*1 sek/);
+ const stale=map(d([sample(true,now-6*60000)])).ignition;assert.equal(stale.tone,'stale');assert.equal(stale.ageLabel,'6 min.');
+ for(const row of [d([]),d([sample(true,now-3600000)]),d([sample(true,now+1000)]),d([sample(true,now-1000,true)]),d([sample(true),sample(false)])])assert.equal(map(row).ignition.tone,'unknown');
+ assert.equal(map({...d([sample(true)]),device:{...data.device,status:'offline'}}).ignition.tone,'unknown');
+ const doc={createElement(){return {dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v;}};}},root={ownerDocument:doc,replaceChildren(...nodes){this.children=nodes;}};
+ renderProfileStatus(root,d([sample(false)]),profile,now);assert.match(root.children[6].attrs['aria-label'],/Trackeraktivitet.*Ro.*ignitionOff/);assert.match(root.children[6].innerHTML,/M9 8v8/);
 });

@@ -1,4 +1,4 @@
-# Pejlo brugervejledning – 0.8.94
+# Pejlo brugervejledning – 0.8.95
 
 Opdateret 1. december 2026. Skærmbilleder og gamle versionsnoter kan vise tidligere menuer. Denne vejledning beskriver kodeversion 0.8.93; kontrollér versionen i den app, du har åbnet.
 
@@ -105,3 +105,5 @@ Ejeren kan invitere en anden bekræftet konto med læse- eller redigeringsret. D
 Se [teknisk drift](teknisk-drift.md) for logkontrol og [versionsoversigten](versionsoversigt.md) for ændringer.
 
 Wi-Fi-ikonet viser sidste kendte hjemmenetværks styrke dæmpet gult med målingens alder, når scanningen er over to minutter og under en time gammel. Tryk på ikonet for dBm, alder og forklaring. Det er en tidligere måling, ikke bekræftet aktuel dækning. Offline eller manglende/ældre måling vises gråt; en frisk scanning uden hjemmenetværket vises fortsat rødt.
+
+Trackeraktivitet har sit eget ikon ved batteriet: grønne bølger for ignitionOn og blåt pausesymbol for ignitionOff. Tryk for status og målingens alder. Efter fem minutter er signalet dateret og dæmpet gult; efter en time eller ved offline, konflikt eller opladning er det ukendt. Det er et vejledende trackersignal, som også virker uden GPS. GPS-bevægelsesikonet er bevaret.

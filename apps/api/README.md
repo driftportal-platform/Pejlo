@@ -1,4 +1,4 @@
-# Pejlo API – 0.8.94
+# Pejlo API – 0.8.95
 
 Opdateret 1. december 2026. Cloudflare Worker ESM med D1-binding `DB`, native fetch, Web Crypto og den anvendte Web Push-afhængighed. Firebase bruges til tokenvalidering, ikke som det aktuelle profillager efter D1-overførsel. Denne oversigt erstatter den tidligere beskrivelse med kun ejeradgang, UTC-dag og uden deling/kommandoer.
 

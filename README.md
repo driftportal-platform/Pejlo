@@ -1,4 +1,4 @@
-# Pejlo 0.8.94
+# Pejlo 0.8.95
 
 PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **1. december 2026** til kodeversion **0.8.93**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
 
@@ -38,7 +38,7 @@ npm run build
 
 Appbygning kræver Node mindst 20; testmiljøets Node skal også understøtte `node:sqlite`. Python-testene kræver tidszonedata; på Windows kan `python -m pip install tzdata` være nødvendigt. `MAPTILER_API_KEY` skal findes i buildmiljøet. Byg og udgiv web og API sammen. Secrets ligger i runtime, ikke i en offentlig dokumentationsfil.
 
-Seneste lokale kodekontrol: **424 tests bestod for 0.8.91**. Det er ikke en fysisk tracker-/iPhone-test og ikke en kvittering for installation i produktion.
+Seneste lokale kodekontrol: **425 tests bestod for 0.8.91**. Det er ikke en fysisk tracker-/iPhone-test og ikke en kvittering for installation i produktion.
 
 ## Drift og data
 
@@ -53,3 +53,5 @@ GitHub er ikke en backup af D1, Traccar-databasen eller runtime-secrets. Se [dri
 Ved en ny funktionsændring opdateres README, de berørte vejledninger og versionsoversigten i samme ændringspakke. En ren dokumentationspakke ændrer ikke appens versionsnummer.
 
 Wi-Fi-ikonet viser sidste kendte hjemmenetværks styrke dæmpet gult med målingens alder, når scanningen er over to minutter og under en time gammel. Tryk på ikonet for dBm, alder og forklaring. Det er en tidligere måling, ikke bekræftet aktuel dækning. Offline eller manglende/ældre måling vises gråt; en frisk scanning uden hjemmenetværket vises fortsat rødt.
+
+Trackeraktivitet har sit eget ikon ved batteriet: grønne bølger for ignitionOn og blåt pausesymbol for ignitionOff. Tryk for status og målingens alder. Efter fem minutter er signalet dateret og dæmpet gult; efter en time eller ved offline, konflikt eller opladning er det ukendt. Det er et vejledende trackersignal, som også virker uden GPS. GPS-bevægelsesikonet er bevaret.

@@ -1,4 +1,4 @@
-# IP- og serverskift – Pejlo 0.8.94
+# IP- og serverskift – Pejlo 0.8.95
 
 Opdateret 1. december 2026. Aktuel dokumenteret Traccar-vært er Ubuntu. Gamle Windows-opgaver og tidligere registrerede IP-adresser er [historik](arkiv/ip-og-serverskift-tidligere.md). De er ikke gældende driftskrav.
 

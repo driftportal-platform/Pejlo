@@ -1,0 +1,4 @@
+Pejlo 0.8.95 - upload over 0.8.94.
+Bevar mappestruktur og MapTiler-nøgle.
+Læs docs/OPDATERING-0.8.95.md.
+425 tests bestået. Ingen ændring af trackerkommandoer eller hvilebetingelser.

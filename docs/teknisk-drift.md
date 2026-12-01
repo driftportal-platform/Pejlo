@@ -1,4 +1,4 @@
-# Teknisk drift – Pejlo 0.8.94
+# Teknisk drift – Pejlo 0.8.95
 
 Opdateret 1. december 2026. Beskriver kode og senest dokumenterede opsætning; aktive IP-adresser, secrets, fysisk firmware og udgivelse skal kontrolleres i driften. Ansvarlig: Stefan Brun Bjerg. [Tidligere driftsvejledning og privat registerskabelon](arkiv/teknisk-drift-til-0.8.62.md) er historik, ikke aktuelle tidszoneinstruktioner.
 
@@ -111,4 +111,4 @@ Ved ny offentlig IP kontrolleres DNS, router/CGNAT, firewall og Googles eventuel
 
 ## Validering og vedligeholdelse
 
-0.8.93 bestod 424 lokale apptests, herunder automatisk start, manuel stop og bevaret manuel opladningsadfærd. Signaldiagnostikken er desuden kontrolleret mod en modtaget pakke med −70 dBm, delte/sammenkædede rammer, forkert ID og forkert checksum. Dette beviser ikke en fysisk scanning, en udgivelse eller en iPhone-test. Ved næste ændring opdateres [versionsoversigten](versionsoversigt.md), README og berørte vejledninger sammen med koden.
+0.8.93 bestod 425 lokale apptests, herunder automatisk start, manuel stop og bevaret manuel opladningsadfærd. Signaldiagnostikken er desuden kontrolleret mod en modtaget pakke med −70 dBm, delte/sammenkædede rammer, forkert ID og forkert checksum. Dette beviser ikke en fysisk scanning, en udgivelse eller en iPhone-test. Ved næste ændring opdateres [versionsoversigten](versionsoversigt.md), README og berørte vejledninger sammen med koden.

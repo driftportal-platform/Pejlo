@@ -1,11 +1,12 @@
 # Versionsoversigt og dokumentationsrutine
 
-Gældende kode: **0.8.94**. Dokumentationen er samlet 1. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
+Gældende kode: **0.8.95**. Dokumentationen er samlet 1. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
 
 ## Seneste ændringer
 
 | Version | Ændring | Note |
 | --- | --- | --- |
+| 0.8.95 | Ekstra trackeraktivitetsikon med ignitionOn/Off uden GPS | [Detaljer](OPDATERING-0.8.95.md) |
 | 0.8.94 | Sidste Wi-Fi-signal vises dæmpet med alder i profilens statusikoner | [Detaljer](OPDATERING-0.8.94.md) |
 | 0.8.93 | Indendørs hvile med hjemmets Wi-Fi og ignitionOff; ignitionOn stopper uden GPS | [Detaljer](OPDATERING-0.8.93.md) |
 | 0.8.92 | Automatisk start af estimeret hvile efter 15 minutters GPS-ro, manuel stop og særskilt kilde i loggen | [Detaljer](OPDATERING-0.8.92.md) |
