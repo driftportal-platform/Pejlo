@@ -38,9 +38,10 @@ export async function automaticRest(db,owner,scope,profile,source,from,to,now,gp
  if(!profile)return {autoRestEnabled:enabled,restDays:[],restLimited:false};
  const range=historyRange(from,to,now);
  const registered=await registeredRest(db,owner,profile,source,range.from,range.to,now);
- const registeredDays=estimateRest([],from,to,now,registered);
+ const manual=await registeredRest(db,owner,profile,source,range.from,range.to,now,true);
+ const registeredDays=estimateRest([],from,to,now,manual);
  const annotate=days=>days.map(d=>({...d,registeredRestMinutes:registeredDays.find(r=>r.day===d.day)?.estimatedRestMinutes||0}));
- if(!enabled)return {autoRestEnabled:false,restDays:registered.length?annotate(registeredDays):[],restLimited:false};
+ if(!enabled)return {autoRestEnabled:false,restDays:manual.length?annotate(registeredDays):[],restLimited:false};
  const args=[profile.trackerId,owner,profile.id];
  const wear=(await db.prepare('SELECT at,worn FROM pejlo_rest_wear WHERE identifier=? AND owner_uid=? AND profile_id=? AND at<=? ORDER BY at,revision').bind(...args,range.to).all()).results;
  const records=(await db.prepare('SELECT at,kind,charging,motion FROM pejlo_rest_reports WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=? AND at>=? AND at<=? ORDER BY at LIMIT 50001').bind(...args,source||'environment',range.from-REST_WINDOW,range.to).all()).results;

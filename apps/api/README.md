@@ -1,18 +1,42 @@
-# Pejlo API
+# Pejlo API – 0.8.92
 
-Cloudflare Worker ESM, native fetch og Web Crypto; ingen serverafhængigheder. D1-binding `DB`. Firebase-projektets offentlige webkonfiguration genbruges kun til Googles tokenopslag.
+Opdateret 1. december 2026. Cloudflare Worker ESM med D1-binding `DB`, native fetch, Web Crypto og den anvendte Web Push-afhængighed. Firebase bruges til tokenvalidering, ikke som det aktuelle profillager efter D1-overførsel. Denne oversigt erstatter den tidligere beskrivelse med kun ejeradgang, UTC-dag og uden deling/kommandoer.
 
-| Endpoint | Adgang | Funktion |
-| --- | --- | --- |
-| GET /api/trackers | Bekræftet Firebase-konto | Kun egne trackere; UID og adminflag |
-| POST /api/trackers/claim | Bekræftet Firebase-konto | ID + parringskode; atomisk ejerregistrering |
-| GET /api/tracker?identifier=… | Registreret ejer | Saniteret position, status, batteri og dagens UTC-punkter |
-| POST /api/admin/trackers | Kun runtime-konfigureret administrator-UID | Klargør ID i Traccar og generér kryptografisk parringskode |
+## Adgang og hovedruter
 
-Tokenopslag udføres på serveren via Firebase accounts:lookup med requestens Firebase ID-token. Ugyldige, udløbne, deaktiverede og ubekræftede konti afvises. Traccar-tokenet sendes kun til testserveren i Authorization-headeren. Redirects afvises. Ingen rå fejl, tokens, telefonnumre eller andre enheder returneres.
+| Rute | Formål og hovedadgang |
+| --- | --- |
+| `/api/account/state` GET/POST | Verificeret brugers D1-profiler og profilvalg med revisioner |
+| `/api/trackers` GET | Tilgængelige trackere og relevante ejerskabs-/rolleoplysninger |
+| `/api/trackers/claim` POST | ID og parringskode med atomisk ejerregistrering |
+| `/api/tracker` GET | Autoriseret trackeradgang: GPS, telemetri, Wi-Fi, status og historik |
+| `/api/tracker/position` POST | Autoriseret positionsforespørgsel med online-/begrænsningskontrol |
+| `/api/tracker/action` POST | Aktiverede handlinger med rettigheds- og modelkontrol |
+| `/api/rest-session` GET/POST | Manuel/automatisk hvile, log, stopgrænse og revisionskontrolleret `auto-settings`; læseret/ejerskab/redaktør kontrolleres |
+| `/api/activity`, `/api/activity/gps` | Autoriserede dagstal, registreringer og GPS-estimater |
+| `/api/battery` GET/POST | Læsning med trackeradgang; intervalstyring kræver ejerskab og godkendt ID |
+| `/api/battery/history`, `/api/position-refresh` | Historik og automatisk positionsforespørgsel med egne adgangskrav |
+| `/api/family`, `/api/alerts`, `/api/fence` | Deling, beskeder og GPS-områder med relevante skriverettigheder |
+| `/api/alarms`, `/api/handoff`, `/api/snooze` | Alarmarkiv, fælles håndtering og personlige pauser |
+| `/api/push/*` | Tilmelding og test af brugerens push |
+| `/api/admin/*` | Kun serverens godkendte administrator; tracker-, konto-, adgangs- og serverdrift |
+| `/api/subscription`, `/api/billing` | Egen abonnementsstatus og aktiveret betalingsflow |
+| `/api/tracker/report-state` POST | Separat autentificeret statusbro; ikke en almindelig anonym klientrute |
 
-Klientens profilvalg er ikke en tilladelse. Den servervaliderede Firebase UID skal eje det valgte ID i D1. En betinget UPDATE ... RETURNING sikrer, at to konti ikke kan tage samme enhed. Parringskoden har 128 bits tilfældighed og lagres hashed. Generiske kodefejl skjuler forskellen på ukendt ID, forkert kode og allerede tilknyttet enhed.
+Den præcise validering i handleren og de tilhørende moduler er autoritativ. Klientens profilvalg er aldrig en tilladelse. Ejer-/medlemsadgang og læse-/skriveroller kontrolleres på serveren. Traccar-token, private fejl og andre enheders data returneres ikke til klienten. Klientsvar bruger `no-store`; redirects til andre origins afvises ved upstream-kald.
 
-Alle API-svar har Cache-Control: no-store. Ingen CORS-tilladelse til andre origins. Google- og Traccar-kald har timeouts. Positionshistorik er begrænset til indeværende UTC-dag og de seneste 2000 gyldige punkter. API'et har ikke deling, overdragelse, kodegendannelse eller kommandoer til enheder.
+## Trackerdata og visning
 
-Dokumentation: https://firebase.google.com/docs/reference/rest/auth#section-get-account-info ; https://www.traccar.org/traccar-api/ ; https://developers.cloudflare.com/d1/get-started/ .
+`position` er filtreret GPS; `route` er historiske GPS-punkter. `telemetry` adskiller modtagelsestid, batteri, opladning, satellitter og Wi-Fi-tid/punkter. `lastWifi` og `wifiScans` kan indeholde ældre scanninger med deres oprindelige tid. Nye GPS-/batteripakker fornyer ikke automatisk Wi-Fi-måletid.
+
+Historikken bruger danske datoer og er begrænset til højst 31 dage pr. periode. Der er grænser på returnerede/beregnede poster; tracker-ruten markeres som afkortet ved den anvendte grænse på 10.000. `live=1` undgår genhentning af hele ruten. Det er ikke en fysisk scanning eller en trackerkommando.
+
+Hjemmets Wi-Fi-estimat beregnes særskilt i `packages/shared/location-display.js` på klienten med profilens bekræftede hjemmepunkt. Det omskriver ikke `position`, `route`, serverens geofencebeskeder eller hvilestop. Google-mobilestimat er en separat mulighed med brugeradgang. Se [drift](../../docs/teknisk-drift.md).
+
+## Baggrundsarbejde og sporbarhed
+
+Minutjobbet kører alarmbehandling og derefter intervalautomatik, positionsforespørgsler og hvilekontrol med fejlregistrering. D1-politikker/perioder er afgrænset efter de relevante serverkilder, ejere, profiler og trackere. Udløbet Find skal gendanne tidligere interval eller automatik; en sendt kommando er ikke en læst enhedskvittering.
+
+API'et logger ikke automatisk hvert historisk svar, som en bestemt telefon modtog. Rå Traccar-log og dagens API-svar kan derfor ikke dokumentere alle tidligere telefonvisninger. En egentlig klientmodtagelseslog kræver særskilt implementering.
+
+Automatisk hvilestart i 0.8.92 er slået til som standard for påsatte dyreprofiler. Den gemmes som `origin=auto` med `confirmed_until`; manuelle perioder bevarer tidligere adfærd. Kun bekræftet tid medregnes i automatisk hvile, og den medregnes ikke i særskilt manuelt registrerede minutter. Ingen enhedskommandoer sendes af hvilestart.

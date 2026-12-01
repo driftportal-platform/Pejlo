@@ -1,0 +1,26 @@
+Pejlo 0.8.92 – forudsætter 0.8.91. Upload filerne med samme mapper i Pejlo-repoet. Web og API skal udgives sammen. Bevar MAPTILER_API_KEY. Se docs/OPDATERING-0.8.92.md. 412 lokale tests består. Ikke udgivet eller fysisk afprøvet.
+
+Ændrede filer:
+README.md
+START_HER.md
+apps/api/README.md
+apps/api/auto-rest-session.js
+apps/api/rest-session-store.js
+apps/api/rest-session.js
+apps/api/rest-store.js
+apps/api/user-data.js
+apps/api/worker.js
+apps/web/index.html
+apps/web/src/features/rest-session.js
+dist/admin/index.html
+dist/index.html
+dist/src/features/rest-session.js
+docs/OPDATERING-0.8.92.md
+docs/batteri-og-kommandoer.md
+docs/brugervejledning.md
+docs/ip-og-serverskift.md
+docs/teknisk-drift.md
+docs/versionsoversigt.md
+package-lock.json
+package.json
+tests/auto-rest-session.test.mjs
