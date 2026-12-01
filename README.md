@@ -1,4 +1,4 @@
-# Pejlo 0.8.100
+# Pejlo 0.8.101
 
 PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **1. december 2026** til kodeversion **0.8.93**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
 
@@ -38,7 +38,7 @@ npm run build
 
 Appbygning kræver Node mindst 20; testmiljøets Node skal også understøtte `node:sqlite`. Python-testene kræver tidszonedata; på Windows kan `python -m pip install tzdata` være nødvendigt. `MAPTILER_API_KEY` skal findes i buildmiljøet. Byg og udgiv web og API sammen. Secrets ligger i runtime, ikke i en offentlig dokumentationsfil.
 
-Seneste lokale kodekontrol: **446 tests bestod for 0.8.91**. Det er ikke en fysisk tracker-/iPhone-test og ikke en kvittering for installation i produktion.
+Seneste lokale kodekontrol: **449 tests bestod for 0.8.91**. Det er ikke en fysisk tracker-/iPhone-test og ikke en kvittering for installation i produktion.
 
 ## Drift og data
 
@@ -73,3 +73,5 @@ Manglende betingelser betyder, at dagens planlagte start springes over. Resultat
 Planlagt hvile vises særskilt i hvileloggen og stopper ved ignitionOn, godkendt GPS-bevægelse, opladning, afmontering eller manglende aktuelle data. Stop hvile virker også. Slår du planen fra, aflyses fremtidige starter; en allerede aktiv periode fortsætter indtil stop. Ugeplanen har intet fast sluttidspunkt. Den virker med appen lukket, når det eksisterende serverjob kører. Hvile er en registrering/et estimat, ikke målt søvn.
 
 Den lange placeringsforklaring under kortet er fjernet. Tryk på Wi-Fi-ikonet for hjemmecirklens forklaring; oplysninger om en omtrentlig mobilplacering findes ved GPS-ikonet.
+
+Ved aktivitet får nyere, brugbar GPS nu forrang over en dateret Wi-Fi-hjemmevisning. Både ignitionOn og den godkendte GPS-position skal være højst fem minutter gamle og nyere end Wi-Fi-målingen. GPS kræver mindst seks rapporterede satellitter, kendt batteridrift og højst 25 meters angivet nøjagtighed, hvis den findes. En position, der afventer bekræftelse eller er markeret usikker, bruges ikke til denne regel. Derfor kan også små positionsændringer ved hjemmet vises, uden at der først kræves 40 meters afstand og to målinger med ganghastighed. IgnitionOn alene er stadig ikke en position. En frisk Wi-Fi-scanning bevarer den eksisterende prioritet. Hvile, geofence, rapporteringsinterval og rå GPS-data ændres ikke.

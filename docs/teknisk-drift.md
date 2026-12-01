@@ -1,4 +1,4 @@
-# Teknisk drift – Pejlo 0.8.100
+# Teknisk drift – Pejlo 0.8.101
 
 Opdateret 1. december 2026. Beskriver kode og senest dokumenterede opsætning; aktive IP-adresser, secrets, fysisk firmware og udgivelse skal kontrolleres i driften. Ansvarlig: Stefan Brun Bjerg. [Tidligere driftsvejledning og privat registerskabelon](arkiv/teknisk-drift-til-0.8.62.md) er historik, ikke aktuelle tidszoneinstruktioner.
 
@@ -111,8 +111,10 @@ Ved ny offentlig IP kontrolleres DNS, router/CGNAT, firewall og Googles eventuel
 
 ## Validering og vedligeholdelse
 
-0.8.93 bestod 446 lokale apptests, herunder automatisk start, manuel stop og bevaret manuel opladningsadfærd. Signaldiagnostikken er desuden kontrolleret mod en modtaget pakke med −70 dBm, delte/sammenkædede rammer, forkert ID og forkert checksum. Dette beviser ikke en fysisk scanning, en udgivelse eller en iPhone-test. Ved næste ændring opdateres [versionsoversigten](versionsoversigt.md), README og berørte vejledninger sammen med koden.
+0.8.93 bestod 449 lokale apptests, herunder automatisk start, manuel stop og bevaret manuel opladningsadfærd. Signaldiagnostikken er desuden kontrolleret mod en modtaget pakke med −70 dBm, delte/sammenkædede rammer, forkert ID og forkert checksum. Dette beviser ikke en fysisk scanning, en udgivelse eller en iPhone-test. Ved næste ændring opdateres [versionsoversigten](versionsoversigt.md), README og berørte vejledninger sammen med koden.
 
 Ugeplan 0.8.100: `pejlo_rest_session_settings.schedule_json` og `schedule_since` oprettes automatisk. `schedule-settings` bruger den eksisterende rolle- og revisionskontrol og er afgrænset til ejer, profil, tracker og serverkilde. `pejlo_rest_schedule_runs` hævder atomisk en lokal dato/starttid, så samtidige kald og efterårets gentagne time ikke starter dobbelt. Planen aktiveres ikke bagud fra gemningen; den har højst ti minutters forsinkelsesvindue. Afviste starter logges som sprunget over og gentages ikke. Konto-sletning rydder også planens kørsler.
 
 `origin=scheduled` og `rest_basis=schedule` adskiller ugeplan fra manuel og bevægelsesbaseret automatisk registrering. Varigheden tælles kun til bekræftet serverkontakt og kategoriseres som estimeret, ikke manuelt rettet hvile. Normale stop gælder fortsat; scheduled-perioder stoppes også ved opladning og datamangler. Automatisk 15-minutters start og ugeplan kan slås til/fra uafhængigt. Ingen trackerkommandoer sendes. Serverens eksisterende minutjob og op til otte profiler pr. kontrol genbruges; ved mange profiler eller driftsstop kan startvinduet overskrides og dagen springes over.
+
+Ved aktivitet får nyere, brugbar GPS nu forrang over en dateret Wi-Fi-hjemmevisning. Både ignitionOn og den godkendte GPS-position skal være højst fem minutter gamle og nyere end Wi-Fi-målingen. GPS kræver mindst seks rapporterede satellitter, kendt batteridrift og højst 25 meters angivet nøjagtighed, hvis den findes. En position, der afventer bekræftelse eller er markeret usikker, bruges ikke til denne regel. Derfor kan også små positionsændringer ved hjemmet vises, uden at der først kræves 40 meters afstand og to målinger med ganghastighed. IgnitionOn alene er stadig ikke en position. En frisk Wi-Fi-scanning bevarer den eksisterende prioritet. Hvile, geofence, rapporteringsinterval og rå GPS-data ændres ikke.

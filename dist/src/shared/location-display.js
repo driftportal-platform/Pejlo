@@ -1,3 +1,4 @@
+import {indoorSignals,ignitionStatus} from './indoor-rest.js';
 import {homeWifiStatus} from './home-wifi.js';
 import {distance,validPoint} from './geo.js';
 import {gpsMovingPair} from './gps-motion.js';
@@ -22,6 +23,13 @@ export function homeWifiPosition(data,profile,now=Date.now()){
  // Classify the saved scan at its original time, never pretend it is fresh now.
  const original=wifi.fresh?wifi:homeWifiStatus({device:data.device,telemetry:{wifiMeasuredAt:wifi.at,wifiAccessPoints:wifi.all}},profile.homeWifi,wifi.at);
  if(original.kind==='outside')return null;
+ // A dated Wi-Fi display must not hide newer trusted GPS during activity.
+ // On alone is not a location, and provisional or low-quality GPS cannot win.
+ const gps=data.position,activity=ignitionStatus(indoorSignals([],data.restSamples||[],null,now),now);
+ const freshAt=at=>Number.isFinite(at)&&at<=now&&now-at<=300000;
+ const goodGps=gps?.valid===true&&validPoint(gps)&&!(gps.lat===0&&gps.lon===0)&&!gps.approximate&&gps.charging===false&&freshAt(gps.timestamp)&&gps.timestamp>wifi.at&&Number.isInteger(gps.satellites)&&gps.satellites>=6&&Number.isFinite(gps.speedKph)&&gps.speedKph>=0&&(!Number.isFinite(gps.accuracy)||gps.accuracy<=25)&&!data.gpsUncertain&&!data.gpsProvisional&&!data.positionLookupFailed&&!data.telemetry?.gpsClockAhead;
+ const active=activity&&!activity.conflict&&activity.ignition===true&&activity.charging===false&&freshAt(activity.at)&&activity.at>wifi.at;
+ if(!wifi.fresh&&goodGps&&active&&!(data.telemetry?.charging===true&&freshAt(data.telemetry.receivedAt)))return null;
  if(wifiDeparture(data,profile,wifi.at,now))return null;
  if(!wifi.fresh&&data.historyTruncated)return null;
  return {lat:profile.home.lat,lon:profile.home.lon,timestamp:wifi.at,approximate:true,locationSource:'homeWifi',displayRadius:20,accuracy:null,historical:!wifi.fresh};

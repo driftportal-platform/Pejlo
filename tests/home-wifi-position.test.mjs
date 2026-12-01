@@ -68,3 +68,31 @@ test('one jump or poor-satellite fixes cannot release saved home Wi-Fi',()=>{
   assert.equal(displayPosition(input,now,profile).locationSource,'homeWifi');
  }
 });
+
+const activeHome=()=>{
+ const at=now-18*60000,point={lat:56.55653,lon:8.32963,timestamp:now-60000,valid:true,satellites:15,speedKph:0,charging:false,accuracy:null};
+ return {...data,position:point,route:[point],restSamples:[{...point,radio:{at:point.timestamp,ignition:true,charging:false}}],telemetry:{lastWifi:{at,points:[{mac,rssi:-66}]}}};
+};
+test('fresh activity and trusted GPS release an 18-minute-old home pin even for small stationary changes',()=>{
+ const input=activeHome(),before=JSON.stringify(input);assert.equal(displayPosition(input,now,profile),input.position);
+ assert.equal(homeWifiPosition(input,profile,now),null);assert.equal(JSON.stringify(input),before);
+ // A newer position near home must also be displayed, not a fabricated departure.
+ const newer={...input.position,lat:56.55654,lon:8.32964,timestamp:now};
+ assert.equal(displayPosition({...input,position:newer},now,profile),newer);
+});
+test('activity alone, stale activity and old or unreliable GPS retain the home estimate',()=>{
+ const input=activeHome();
+ const changes=[{position:null},{restSamples:[]},{restSamples:[{timestamp:now-6*60000,radio:{at:now-6*60000,ignition:true,charging:false}}]},
+  {restSamples:[{timestamp:now-1000,radio:{at:now-1000,ignition:false,charging:false}}]},
+  {gpsUncertain:true},{gpsProvisional:true},{positionLookupFailed:true},{telemetry:{...input.telemetry,gpsClockAhead:true}},
+  ...[{satellites:0},{satellites:5},{accuracy:50},{valid:false},{approximate:true},{charging:true},{timestamp:now+1000},{timestamp:now-6*60000},{timestamp:now-20*60000}].map(extra=>({position:{...input.position,...extra}}))];
+ for(const change of changes)assert.equal(displayPosition({...input,...change},now,profile).locationSource,'homeWifi',JSON.stringify(change));
+});
+test('a fresh home scan or fresh charging status keeps the home anchor despite activity',()=>{
+ const input=activeHome();
+ const freshScan={...input,telemetry:{lastWifi:{at:now-10000,points:[{mac,rssi:-66}]}}};
+ assert.equal(displayPosition(freshScan,now,profile).locationSource,'homeWifi');
+ assert.equal(displayPosition({...input,telemetry:{...input.telemetry,receivedAt:now,charging:true}},now,profile).locationSource,'homeWifi');
+ const conflict={...input,restSamples:[...input.restSamples,{timestamp:input.position.timestamp,radio:{at:input.position.timestamp,ignition:false,charging:false}}]};
+ assert.equal(displayPosition(conflict,now,profile).locationSource,'homeWifi');
+});

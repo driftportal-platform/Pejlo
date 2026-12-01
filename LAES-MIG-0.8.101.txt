@@ -1,0 +1,5 @@
+Pejlo 0.8.101 - upload over 0.8.100 som normalt.
+Bevar mappestruktur og MapTiler-nøgle.
+Gammel Wi-Fi-hjemmevisning slipper ved nyere brugbar GPS og frisk ignitionOn.
+449 tests bestået. Ingen ændring af trackerkommandoer eller hvilebetingelser.
+Læs docs/OPDATERING-0.8.101.md.

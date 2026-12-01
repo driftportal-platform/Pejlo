@@ -1,4 +1,4 @@
-# Start her med Pejlo 0.8.100
+# Start her med Pejlo 0.8.101
 
 Opdateret 1. december 2026. Denne vejledning beskriver gældende kode. Gamle versionsnoter er historik, ikke en liste over alle trin, som skal udføres igen.
 
