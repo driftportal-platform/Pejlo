@@ -405,3 +405,5 @@ html{scroll-padding-top:calc(var(--status-area) + 12px)}
  .sidebar{position:fixed;top:var(--mobile-nav-top,auto);bottom:var(--mobile-nav-bottom,0px);left:0;right:0;width:100%;height:auto;margin:0;transform:translateZ(0);backface-visibility:hidden;background:#fafbf7;transition:none}
 }
 .map-estimate-label{position:absolute;bottom:12px;left:12px;right:68px;z-index:400;margin:0;padding:8px 10px;background:#fff9e9;color:#79510e;border:1px solid #d5ba7b;border-radius:10px;font-size:12px;line-height:1.4;pointer-events:none}.map-estimate-label[hidden]{display:none}
+
+.profile-status-icon[data-tone=stale]{color:#96742f;opacity:.7;position:relative}.profile-status-age{position:absolute;top:calc(100% - 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:8px;line-height:10px;font-weight:600;pointer-events:none}.profile-status-current[data-tone=stale]{color:#96742f}

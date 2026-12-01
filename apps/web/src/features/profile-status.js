@@ -27,9 +27,12 @@ export function profileStatuses(data,profile,now=Date.now()){
   else if(p&&fresh(p.timestamp,now)&&p.valid!==false&&!p.approximate&&!gpsStatus(data,now).waiting)gps.tone='good';
  }
  const w=homeWifiStatus(data,profile.homeWifi,now),strongest=w.points[0];
- wifi.level=w.fresh&&strongest?(strongest.rssi>=-50?3:strongest.rssi>=-75?2:1):0;
- wifi.detail=!w.config.macs.length?'Hjemmets Wi-Fi er ikke sat op':!w.fresh?'Afventer en frisk Wi-Fi-scanning':strongest?strongest.rssi+' dBm · hjemmets Wi-Fi registreret':'Hjemmets Wi-Fi ikke set i seneste scanning; det beviser ikke, at trackeren er udenfor.';
- if(w.config.macs.length&&w.fresh)wifi.tone=strongest&&strongest.rssi>=-75?'good':'bad';
+ const age=Number.isFinite(w.at)?now-w.at:null,dated=!offline&&!w.fresh&&strongest&&age>=0&&age<3600000;
+ const ageLabel=age===null?'':age<60000?Math.floor(age/1000)+' sek.':Math.floor(age/60000)+' min.';
+ wifi.level=(w.fresh||dated)&&strongest?(strongest.rssi>=-50?3:strongest.rssi>=-75?2:1):0;
+ wifi.detail=!w.config.macs.length?'Hjemmets Wi-Fi er ikke sat op':dated?'Sidst målt: '+strongest.rssi+' dBm · '+ageLabel+' siden · afventer ny scanning':!w.fresh?'Ingen frisk Wi-Fi-måling'+(strongest&&age!==null?' · sidst målt '+strongest.rssi+' dBm, '+ageLabel+' siden':''):strongest?strongest.rssi+' dBm · hjemmets Wi-Fi registreret':'Hjemmets Wi-Fi ikke set i seneste scanning; det beviser ikke, at trackeren er udenfor.';
+ if(dated){wifi.tone='stale';wifi.ageLabel=ageLabel;}
+ else if(w.config.macs.length&&w.fresh)wifi.tone=strongest&&strongest.rssi>=-75?'good':'bad';
  if(!offline&&fresh(t?.batteryMeasuredAt??t?.receivedAt,now,900000)&&Number.isFinite(t?.battery)&&t.battery>=0&&t.battery<=100){battery.tone=t.battery>20?'good':'bad';battery.detail=t.battery+' %';battery.percent=t.battery;}
  else battery.detail='Batteristatus ukendt eller for gammel';
  if(!offline&&fresh(t?.receivedAt,now)&&typeof t?.charging==='boolean'){charging.tone=t.charging?'good':'bad';charging.detail=t.charging?'Oplader':'Oplader ikke';}
@@ -51,7 +54,7 @@ export const statusHelp={
  active:'Pulsen viser GPS-vurderet bevægelse. Grøn kræver to friske målinger med hastighed og forskydning. Grå betyder, at bevægelse ikke kan bekræftes; det beviser ikke hvile. Rød betyder offline. At trackeren sender rapporter, er ikke i sig selv bevægelse.',
  gps:'Satellitten viser, om appen har en frisk, godkendt GPS-position. Grøn er en brugbar position. Rød kan betyde nul satellitter, tidsfejl eller en position, der afventer godkendelse. Antallet af satellitter er ikke i sig selv et mål for præcision.',
  mobile:'Stregerne viser trackerens mobilnet, ikke telefonens. Grøn betyder et brugbart rapporteret signal, rød et svagt signal. Antallet af streger følger RSSI. Manglende, gammel eller ukendt signalskala vises grå.',
- wifi:'Buerne viser styrken af hjemmets valgte Wi-Fi-punkter i trackerens seneste scanning. Grøn betyder mindst ét punkt med signal på mindst −75 dBm. Rød betyder svagere signal eller ingen af hjemmets punkter i en frisk scanning. Det beviser ikke, at trackeren er udenfor. Grå betyder manglende opsætning eller en gammel/manglende scanning.',
+ wifi:'Buerne viser styrken af hjemmets valgte Wi-Fi-punkter i trackerens seneste scanning. Grøn betyder mindst ét punkt med signal på mindst −75 dBm. Rød betyder svagere signal eller ingen af hjemmets punkter i en frisk scanning. Det beviser ikke, at trackeren er udenfor. Dæmpet gul med alder viser sidste kendte signal i op til en time, mens vi afventer ny scanning. Grå betyder manglende opsætning, en manglende måling, en måling på mindst en time eller en offline tracker. Den daterede måling beviser ikke aktuel Wi-Fi-dækning.',
  battery:'Under opladning fyldes batteriets streger i en animation. Animationen viser opladning, ikke en målt stigning i procent. Ved 100 % vises et fuldt batteri uden bevægelse. Ellers følger batteriets fyld den målte procent. Grøn betyder opladning eller over 20 %. Uden opladning betyder rød 20 % eller derunder. Grå betyder, at målingen mangler, er gammel eller at trackeren er offline.',
  charging:'Lynet viser opladning. Grøn betyder oplader. Rød betyder oplader ikke — det er normalt, når trackeren er på dyret eller genstanden, og er ikke i sig selv en fejl. Grå betyder ukendt eller gammel oplysning.'
 };
@@ -74,7 +77,7 @@ export function renderProfileStatus(root,data,profile,now=Date.now(),onExplain=n
  const elements=statuses.map((s,i)=>{
   const el=previous[i]||doc.createElement('button');el.type='button';el.className='profile-status-icon';el.dataset.tone=s.tone;el.dataset.charging=s.charging?'true':'false';
   el.setAttribute('aria-label',s.label+': '+s.detail+'. Vis forklaring');el.setAttribute('aria-haspopup','dialog');el.title=s.label+': '+s.detail;
-  const markup=statusIcon(s);if(el._statusMarkup!==markup){el.innerHTML=markup;el._statusMarkup=markup;}
+  const markup=statusIcon(s)+(s.ageLabel?'<span class="profile-status-age">'+s.ageLabel+'</span>':'');if(el._statusMarkup!==markup){el.innerHTML=markup;el._statusMarkup=markup;}
   el.onclick=()=>onExplain?.(s,profile);return el;
  });
  // The age clock runs every second. Preserve SVG nodes so charging animations

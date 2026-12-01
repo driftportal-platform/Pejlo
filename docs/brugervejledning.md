@@ -1,4 +1,4 @@
-# Pejlo brugervejledning – 0.8.93
+# Pejlo brugervejledning – 0.8.94
 
 Opdateret 1. december 2026. Skærmbilleder og gamle versionsnoter kan vise tidligere menuer. Denne vejledning beskriver kodeversion 0.8.93; kontrollér versionen i den app, du har åbnet.
 
@@ -103,3 +103,5 @@ Ejeren kan invitere en anden bekræftet konto med læse- eller redigeringsret. D
 | Find er udløbet men normalt interval mangler | Se afsendelsesstatus, offline og serverens minutkontrol. |
 
 Se [teknisk drift](teknisk-drift.md) for logkontrol og [versionsoversigten](versionsoversigt.md) for ændringer.
+
+Wi-Fi-ikonet viser sidste kendte hjemmenetværks styrke dæmpet gult med målingens alder, når scanningen er over to minutter og under en time gammel. Tryk på ikonet for dBm, alder og forklaring. Det er en tidligere måling, ikke bekræftet aktuel dækning. Offline eller manglende/ældre måling vises gråt; en frisk scanning uden hjemmenetværket vises fortsat rødt.

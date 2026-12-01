@@ -60,3 +60,14 @@ test('icon activation opens an explanation, updates the reading and closes on pr
  root.children[0].onclick();assert.equal(dialog.open,true);assert.match(dialog.children[2].textContent,/ikke målt søvn/);
  dialog.children[0].children[1].onclick();assert.equal(dialog.open,false);
 });
+
+test('dated home Wi-Fi retains measured strength and age without claiming fresh coverage',()=>{
+ const at=now+3*60000,s=map(data,profile,at).wifi;
+ assert.equal(s.tone,'stale');assert.equal(s.level,2);assert.equal(s.ageLabel,'3 min.');assert.match(s.detail,/-60 dBm.*3 min.*afventer ny scanning/);
+ const doc={createElement(){return {dataset:{},setAttribute(){}};}},root={ownerDocument:doc,replaceChildren(...nodes){this.children=nodes;}};
+ renderProfileStatus(root,data,profile,at);assert.match(root.children[4].innerHTML,/profile-status-age.*3 min\./);
+ assert.equal(map(data,profile,now+3600000).wifi.tone,'unknown');
+ assert.equal(map({...data,device:{...data.device,status:'offline'}},profile,at).wifi.tone,'unknown');
+ const foreign={...data,telemetry:{...data.telemetry,wifiMeasuredAt:at,wifiAccessPoints:[{mac:'28:BD:89:05:5C:47',rssi:-40}]}};
+ const absent=map(foreign,profile,at).wifi;assert.equal(absent.tone,'bad');assert.equal(absent.level,0);
+});
