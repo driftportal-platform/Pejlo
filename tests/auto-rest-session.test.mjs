@@ -7,6 +7,7 @@ import {registeredRest} from '../apps/api/rest-session-store.js';
 import {automaticRest} from '../apps/api/rest-store.js';
 import {deleteUserData} from '../apps/api/user-data.js';
 import {createRestSession} from '../dist/src/features/rest-session.js';
+import {restObservation} from '../apps/api/rest-observation.js';
 const start=Date.parse('2026-11-25T10:00:00Z'),identifier='080608317309',source='test';
 const fix=(m,extra={})=>({timestamp:start+m*60000,lat:56.5564,lon:8.3298,valid:true,speedKph:0,charging:false,satellites:15,accuracy:null,...extra});
 async function fixture(){
@@ -99,4 +100,77 @@ test('UI labels estimated sessions, keeps manual stop, and saves the automatic s
  assert.equal(fields.toggle.textContent,'Stop hvile');assert.match(fields.status.textContent,/Estimeret hvile.*0 t 16 min/);assert.match(fields.log.children[0].textContent,/Estimeret hvile/);
  fields.toggle.onclick();await new Promise(r=>setImmediate(r));assert.equal(calls[0].action,'stop');assert.equal(fields.toggle.textContent,'Start hvile');
  fields.auto.checked=false;await fields.auto.onchange();assert.equal(calls[1].action,'auto-settings');assert.equal(calls[1].autoEnabled,false);assert.equal(fields.auto.checked,false);assert.equal(fields.toggle.disabled,false);
+});
+
+const mac='28:BD:89:05:5C:47';
+const radio=(minute,extra={})=>({timestamp:start+minute*60000,valid:false,satellites:0,charging:false,speedKph:0,radio:{at:start+minute*60000,ignition:false,charging:false,wifi:[{mac,rssi:-66}],...extra}});
+const wifiFixture=async()=>{const f=await fixture();f.profile.homeWifi={macs:[mac],samples:[]};f.raw.prepare('UPDATE pejlo_profiles SET profile=?').run(JSON.stringify(f.profile));return f;};
+const contact=(minute)=>({lastContact:start+minute*60000});
+async function indoorStart(f){await f.observe([radio(0)],0,contact(0));for(const m of [5,10,15])await f.observe([],m,contact(m));}
+test('home Wi-Fi plus ignitionOff starts indoor rest without GPS, using heartbeats as contact only',async()=>{
+ const f=await wifiFixture();await indoorStart(f);let state=await f.api();assert.equal(state.active.basis,'wifi_ignition');assert.equal(state.active.startedAt,start);assert.equal(state.active.confirmedUntil,start+15*60000);
+ await f.observe([],20,contact(20));state=await f.api();assert.equal(state.active.confirmedUntil,start+20*60000);
+ const total=await automaticRest(f.db,'owner','profile:loui',f.profile,source,'2026-11-25','2026-11-25',start+21*60000);assert.equal(total.restDays[0].estimatedRestMinutes,20);assert.equal(total.restDays[0].registeredRestMinutes,0);
+});
+test('a recent pre-activation scan can seed context without backdating rest or renewing scan time',async()=>{
+ const f=await wifiFixture();f.profile.attachment.since=start-20*60000;await f.observe([radio(-10)],0,contact(0));
+ for(const m of [5,10,15])await f.observe([],m,contact(m));const state=await f.api();assert.equal(state.active.startedAt,start);
+ await f.observe([],20,contact(20));assert.equal((await f.api()).active.confirmedUntil,start+20*60000);
+ const saved=JSON.parse(f.raw.prepare('SELECT radio_samples FROM pejlo_rest_sessions WHERE ended_at IS NULL').get().radio_samples);assert.equal(saved.find(r=>r.wifi?.length).at,start-10*60000);
+});
+test('ignitionOn ends indoor rest without waiting for GPS or a new Wi-Fi scan',async()=>{
+ const f=await wifiFixture();await indoorStart(f);await f.observe([radio(16,{ignition:true,wifi:[]})],16,contact(16));const state=await f.api();assert.equal(state.active,null);assert.equal(state.history[0].reason,'ignition_on');
+});
+test('a later ignitionOff needs a new 15-minute quiet period before restart',async()=>{
+ const f=await wifiFixture();await indoorStart(f);await f.observe([radio(16,{ignition:true,wifi:[]})],16,contact(16));await f.observe([radio(17,{wifi:[]})],17,contact(17));
+ for(const m of [22,27,31])await f.observe([],m,contact(m));assert.equal((await f.api()).active,null);
+ await f.observe([],32,contact(32));assert.equal((await f.api()).active.startedAt,start+17*60000);
+});
+test('indoor estimates expire at an hour; contact alone cannot renew Wi-Fi or ignition',async()=>{
+ const f=await wifiFixture();await indoorStart(f);for(let m=20;m<=60;m+=5)await f.observe([],m,contact(m));assert.ok((await f.api()).active);
+ await f.observe([],61,contact(61));const state=await f.api();assert.equal(state.active,null);assert.equal(state.history[0].endedAt,start+60*60000);
+});
+test('offline, absent contact, charging, foreign or missing home Wi-Fi do not invent indoor rest',async()=>{
+ for(const mode of ['offline','missingContact','charging','foreign','missingConfig','unknownIgnition']){
+  const f=await wifiFixture();if(mode==='missingConfig')f.profile.homeWifi={macs:[]};
+  const changes=mode==='charging'?{charging:true}:mode==='foreign'?{wifi:[{mac:'28:BD:89:05:5C:48',rssi:-60}]}:mode==='unknownIgnition'?{ignition:null}:{};
+  await f.observe([radio(0,changes)],0,contact(0));for(const m of [5,10,15,20])await f.observe([],m,{lastContact:mode==='missingContact'?null:start+m*60000,online:mode!=='offline'});
+  assert.equal((await f.api()).active,null,mode);
+ }
+});
+test('charging and losing home Wi-Fi stop indoor estimation; manual stop remains available',async()=>{
+ for(const mode of ['charging','foreign','manual','offline']){
+  const f=await wifiFixture();await indoorStart(f);const active=(await f.api()).active;
+  if(mode==='manual')await f.api({action:'stop',id:active.id},start+16*60000);
+  else await f.observe(mode==='offline'?[]:[radio(16,mode==='charging'?{charging:true}:{wifi:[{mac:'28:BD:89:05:5C:48',rssi:-60}]})],16,{...contact(16),online:mode!=='offline'});
+  const state=await f.api();assert.equal(state.active,null,mode);assert.equal(state.history[0].reason,{charging:'charging',foreign:'wifi_lost',manual:'manual',offline:'data_gap'}[mode]);
+ }
+});
+test('manual rest stops on a new off/on transition but ignition during charging does not end it',async()=>{
+ const f=await wifiFixture();await f.api({action:'start',id:crypto.randomUUID()});await f.observe([radio(1)],1);await f.observe([radio(2,{ignition:true})],2);assert.equal((await f.api()).history[0].reason,'ignition_on');
+ const g=await wifiFixture();await g.api({action:'start',id:crypto.randomUUID()});await g.observe([radio(1)],1);await g.observe([radio(2,{ignition:true,charging:true})],2);assert.ok((await g.api()).active);
+});
+test('realistic zero-GPS Traccar Wi-Fi report retains ignition and original device time separately',()=>{
+ const raw={valid:false,latitude:0,longitude:0,fixTime:new Date(start).toISOString(),deviceTime:new Date(start).toISOString(),serverTime:new Date(start+5000).toISOString(),speed:0,attributes:{ignition:false,charge:false,sat:0,approximate:true},network:{wifiAccessPoints:[{macAddress:mac,signalStrength:-66}]}};
+ const p=restObservation(raw);assert.equal(p.valid,false);assert.equal(p.radio.ignition,false);assert.equal(p.radio.at,start);assert.deepEqual(p.radio.wifi,[{mac,rssi:-66}]);
+ const old=restObservation({...raw,serverTime:new Date(start+600000).toISOString()});assert.equal(old.radio.at,start,'receipt time must not renew old Wi-Fi');
+ const ahead=restObservation({...raw,deviceTime:new Date(start+120000).toISOString()});assert.equal(ahead.radio,undefined);
+});
+test('cron uses incoming contact while GPS stays unavailable; no tracker commands or invented scans',async()=>{
+ const f=await wifiFixture();let minute=0;
+ const fetcher=async(url,options)=>{assert.ok(!options.method||options.method==='GET');
+  if(url.includes('/api/devices?'))return Response.json([{id:7,uniqueId:identifier,status:'online',positionId:11,lastUpdate:new Date(start+minute*60000).toISOString()}]);
+  assert.ok(url.includes('/api/positions?id='));return Response.json([{id:11,deviceId:7,fixTime:new Date(start).toISOString(),deviceTime:new Date(start).toISOString(),serverTime:new Date(start).toISOString(),valid:false,latitude:0,longitude:0,speed:0,attributes:{ignition:false,charge:false,sat:0},network:{wifiAccessPoints:[{macAddress:mac,signalStrength:-66}]}}]);
+ };
+ for(minute=0;minute<=20;minute+=5)await runRestSessions({DB:f.db,TRACCAR_TOKEN:'x',TRACCAR_SOURCE:source},fetcher,'https://traccar.test',start+minute*60000);
+ const state=await f.api();assert.equal(state.active.basis,'wifi_ignition');assert.equal(state.active.confirmedUntil,start+20*60000);
+ const row=f.raw.prepare('SELECT radio_samples FROM pejlo_rest_sessions WHERE ended_at IS NULL').get();assert.equal(JSON.parse(row.radio_samples).filter(r=>r.wifi?.length).length,1);
+});
+test('indoor UI names the actual source and keeps Stop hvile enabled with no GPS data',async()=>{
+ const fields=Object.fromEntries(['toggle','status','log','auto'].map(k=>[k,{children:[],setAttribute(){},replaceChildren(){this.children=[];},append(p){this.children.push(p);}}]));
+ const root={ownerDocument:{createElement:()=>({})},querySelector:s=>fields[s.match(/rest-([\w-]+)/)[1]]};
+ const profile={id:'loui',type:'cat',name:'Loui',trackerId:identifier,attachment:{state:'worn'}};
+ const active={id:'indoor',origin:'auto',basis:'wifi_ignition',startedAt:Date.now()-20*60000,confirmedUntil:Date.now()-4*60000,endedAt:null};
+ const ui=createRestSession({root,selected:()=>profile,request:async()=>({active,history:[active],canEdit:true,settings:{autoEnabled:true}}),data:()=>null,notice(){}});
+ ui.sync();await new Promise(r=>setImmediate(r));assert.equal(fields.toggle.textContent,'Stop hvile');assert.equal(fields.toggle.disabled,false);assert.match(fields.status.textContent,/Estimeret indendørs hvile/);assert.match(fields.log.children[0].textContent,/Wi-Fi \+ ignitionOff/);assert.doesNotMatch(fields.status.textContent,/Mangler friske GPS/);
 });

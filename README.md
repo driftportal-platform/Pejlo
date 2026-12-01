@@ -1,6 +1,6 @@
-# Pejlo 0.8.92
+# Pejlo 0.8.93
 
-PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **1. december 2026** til kodeversion **0.8.92**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
+PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **1. december 2026** til kodeversion **0.8.93**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
 
 ## Start her
 
@@ -14,13 +14,13 @@ PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, famil
 
 ## Aktuel funktion
 
-| Område | Adfærd i 0.8.92 |
+| Område | Adfærd i 0.8.93 |
 | --- | --- |
 | Kort | Find-knap på selve kortet; Kort, Hjemmeområde og Oplysninger er direkte tilgængelige. Andre handlinger ligger i kortmenuen. |
 | Wi-Fi ved hjemmet | Et gemt Wi-Fi-punkt på mindst −75 dBm kan give et separat hjemmeestimat. Hjemmepunktet skal være bekræftet. Den stiplede 20 m-cirkel er et visningsområde, ikke dokumenteret præcision. |
 | Gamle Wi-Fi-data | Efter to minutter er scanningen gammel. Sidst set på hjemmets Wi-Fi kan vises med alder og usikkerhed i højst 60 minutter, mens trackeren er online. Ny modstridende scanning eller troværdig GPS-bevægelse kan ophæve estimatet. |
 | GPS og historik | Oprindelige GPS-data bevares. Wi-Fi-hjemmevisningen bliver ikke gemt som GPS og ændrer ikke ruter, GPS-kilometer, områdealarmer eller hvilestop. |
-| Automatisk hvile | Starter efter 15 minutters kvalificeret GPS-ro. Mærkes estimeret hvile, tæller kun til sidste bekræftede måling og afsluttes ved bevægelse, opladning eller manglende data. Kan slås fra. |
+| Automatisk hvile | Starter efter 15 minutters GPS-ro eller hjemmets gemte Wi-Fi sammen med ignitionOff, uden GPS-krav. Indendørs kilden mærkes særskilt; ignitionOn stopper estimatet. Mærkes estimeret hvile, tæller kun til sidste bekræftede måling og afsluttes ved bevægelse, opladning eller manglende data. Kan slås fra. |
 | Manuel hvile | Start/stop på kortsiden, log og dagsoverblik. Valgbar stopafstand 10/20/30/40/50 m; standard 40 m. Automatisk stop kræver et kvalificeret GPS-forløb. Opladning alene stopper ikke perioden. |
 | Find-periode | 5/10/15/30 minutter med ønsket interval 30 sekunder, nedtælling og stopknap. Serveren håndterer tilbagevending med lukket app. Afsendelse er ikke aflæsning af trackerens faktiske interval. |
 | Batteriautomatik | Ønsker 120 sekunder ved stabilt, indlært Wi-Fi-hjemmemønster og 60 ved ude/usikkerhed. Aktiveres af ejeren, ikke ved upload. |
@@ -38,7 +38,7 @@ npm run build
 
 Appbygning kræver Node mindst 20; testmiljøets Node skal også understøtte `node:sqlite`. Python-testene kræver tidszonedata; på Windows kan `python -m pip install tzdata` være nødvendigt. `MAPTILER_API_KEY` skal findes i buildmiljøet. Byg og udgiv web og API sammen. Secrets ligger i runtime, ikke i en offentlig dokumentationsfil.
 
-Seneste lokale kodekontrol: **412 tests bestod for 0.8.91**. Det er ikke en fysisk tracker-/iPhone-test og ikke en kvittering for installation i produktion.
+Seneste lokale kodekontrol: **423 tests bestod for 0.8.91**. Det er ikke en fysisk tracker-/iPhone-test og ikke en kvittering for installation i produktion.
 
 ## Drift og data
 

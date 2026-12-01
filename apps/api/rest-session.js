@@ -1,3 +1,4 @@
+import {indoorSignals,ignitionWake} from '../../packages/shared/indoor-rest.js';
 import {observeAutomaticRest,updateAutomaticRest} from './auto-rest-session.js';
 import {activityAccess} from './activity-access.js';
 import {ensureFamily} from './family.js';
@@ -9,7 +10,7 @@ import {restObservation} from './rest-observation.js';
 import {ensureRest} from './rest-store.js';
 import {animalType} from '../../packages/shared/activity.js';
 const fail=(status,message)=>{throw Object.assign(Error(message),{status});};
-const clean=r=>r?{id:r.id,startedAt:r.started_at,endedAt:r.ended_at,reason:r.reason,checkedAt:r.checked_at,lastFixAt:r.last_fix,distanceMeters:restStopDistance(r.distance_metres),origin:r.origin==='auto'?'auto':'manual',confirmedUntil:r.origin==='auto'?r.confirmed_until:null,conditionsSinceAt:Math.max(r.started_at,r.movement_since||0)}:null;
+const clean=r=>r?{id:r.id,startedAt:r.started_at,endedAt:r.ended_at,reason:r.reason,checkedAt:r.checked_at,lastFixAt:r.last_fix,distanceMeters:restStopDistance(r.distance_metres),origin:r.origin==='auto'?'auto':'manual',basis:r.rest_basis==='wifi_ignition'?'wifi_ignition':'gps',confirmedUntil:r.origin==='auto'?r.confirmed_until:null,conditionsSinceAt:Math.max(r.started_at,r.movement_since||0)}:null;
 export async function restSessionAPI({db,uid,query,input,source='environment',now=Date.now()}){
  const v=input||query,{owner,editable,profile}=await activityAccess(db,uid,v,input);
  if(!profile||!v.identifier)fail(400,'Vælg et kæledyr med en tilknyttet tracker.');
@@ -24,8 +25,8 @@ export async function restSessionAPI({db,uid,query,input,source='environment',no
    if(input.revision!==(setting?.revision??0))fail(409,'Indstillingerne er ændret. Hent status igen.');
    const updated=input.revision===0?await db.prepare('INSERT OR IGNORE INTO pejlo_rest_session_settings(identifier,owner_uid,profile_id,source,distance_metres,revision,auto_enabled) VALUES(?,?,?,?,40,1,?) RETURNING revision').bind(...args,input.autoEnabled?1:0).first():await db.prepare('UPDATE pejlo_rest_session_settings SET auto_enabled=?,revision=revision+1 WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=? AND revision=? RETURNING revision').bind(input.autoEnabled?1:0,...args,input.revision).first();
    if(!updated)fail(409,'Indstillingerne er ændret. Hent status igen.');
-   await db.prepare("UPDATE pejlo_rest_auto_state SET since_at=?,checked_at=?,samples='[]' WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=?").bind(now,now,...args).run();
-   if(!input.autoEnabled)await db.prepare("UPDATE pejlo_rest_sessions SET ended_at=confirmed_until,reason='auto_disabled',checked_at=?,samples='[]' WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=? AND ended_at IS NULL AND origin='auto'").bind(now,...args).run();
+   await db.prepare("UPDATE pejlo_rest_auto_state SET since_at=?,checked_at=?,samples='[]',radio_samples='[]' WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=?").bind(now,now,...args).run();
+   if(!input.autoEnabled)await db.prepare("UPDATE pejlo_rest_sessions SET ended_at=confirmed_until,reason='auto_disabled',checked_at=?,samples='[]',radio_samples='[]' WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=? AND ended_at IS NULL AND origin='auto'").bind(now,...args).run();
   }else if(input.action==='settings'){
    if(!REST_STOP_DISTANCES.includes(input.distanceMeters)||!Number.isSafeInteger(input.revision)||input.revision<0)fail(400,'Vælg 10, 20, 30, 40 eller 50 meter og hent indstillingerne igen ved fejl.');
    const active=await db.prepare('SELECT * FROM pejlo_rest_sessions WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=? AND ended_at IS NULL').bind(...args).first(),setting=await readSettings();
@@ -56,11 +57,11 @@ export async function restSessionAPI({db,uid,query,input,source='environment',no
  const history=await db.prepare('SELECT * FROM pejlo_rest_sessions WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=? ORDER BY started_at DESC LIMIT 20').bind(...args).all();
  const setting=await readSettings();return {active:clean(active),history:history.results.map(clean),canEdit:editable,checkedAt:now,settings:{autoEnabled:setting?.auto_enabled!==0,distanceMeters:restStopDistance(setting?.distance_metres),revision:setting?.revision??0}};
 }
-export async function observeRestSession({db,identifier,owner,profile,source='environment',samples,now=Date.now(),historical=false,online=true}){
+export async function observeRestSession({db,identifier,owner,profile,source='environment',samples,now=Date.now(),historical=false,online=true,lastContact=null}){
  await ensureRestSessions(db);
  const row=await db.prepare('SELECT * FROM pejlo_rest_sessions WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=? AND ended_at IS NULL').bind(identifier,owner,profile.id,source).first();
- if(!row){await observeAutomaticRest({db,identifier,owner,profile,source,samples,now,online});return;}
- if(row.origin==='auto'){await updateAutomaticRest({db,row,identifier,profile,samples,now});return;}
+ if(!row){await observeAutomaticRest({db,identifier,owner,profile,source,samples,now,online,lastContact});return;}
+ if(row.origin==='auto'){await updateAutomaticRest({db,row,identifier,profile,samples,now,online,lastContact});return;}
  const attachment=cleanAttachment(profile.attachment,identifier,now),current=restSamples(samples,now).filter(p=>p.timestamp>row.started_at&&(historical||now-p.timestamp<=900000));
  let previous=[];try{previous=JSON.parse(row.samples);}catch{}
  const all=restSamples([...previous,...current],now).filter(p=>p.timestamp>row.started_at),combined=all.filter(p=>now-p.timestamp<=900000).slice(-12);
@@ -68,12 +69,16 @@ export async function observeRestSession({db,identifier,owner,profile,source='en
  // sequence after the latest charging report; never bridge across the charger.
  const chargingAt=all.filter(p=>p.charging===true).reduce((at,p)=>Math.max(at,p.timestamp),0);
  const move=restMovement(historical?all:combined,Math.max(row.started_at,row.movement_since||0,chargingAt),profile.type,now,historical,restStopDistance(row.distance_metres));
+ let oldRadio=[];try{oldRadio=JSON.parse(row.radio_samples);}catch{}
+ const radio=indoorSignals(oldRadio,samples,lastContact,now);
+ const ignition=ignitionWake(radio,Math.max(row.started_at,row.movement_since||0,chargingAt),now);
  const candidates=[];
+ if(ignition!==null)candidates.push({at:ignition,reason:'ignition_on'});
  if(!animalType(profile.type)||attachment?.state!=='worn')candidates.push({at:Math.max(row.started_at,Math.min(now,attachment?.since??now)),reason:'removed'});
  if(move)candidates.push({at:move.at,reason:'movement'});
  const first=candidates.sort((a,b)=>a.at-b.at)[0],end=first?.at??null,reason=first?.reason||'';
  if(end!==null)await db.prepare("UPDATE pejlo_rest_sessions SET ended_at=?,reason=?,checked_at=?,last_fix=?,samples='[]' WHERE id=? AND ended_at IS NULL AND distance_metres=? AND movement_since=?").bind(end,reason,now,move?.confirmedAt??null,row.id,row.distance_metres,row.movement_since).run();
- else await db.prepare('UPDATE pejlo_rest_sessions SET checked_at=?,last_fix=?,samples=? WHERE id=? AND ended_at IS NULL AND samples=? AND distance_metres=? AND movement_since=?').bind(now,combined.filter(p=>p.valid).at(-1)?.timestamp??null,JSON.stringify(combined),row.id,row.samples,row.distance_metres,row.movement_since).run();
+ else await db.prepare('UPDATE pejlo_rest_sessions SET checked_at=?,last_fix=?,samples=?,radio_samples=? WHERE id=? AND ended_at IS NULL AND samples=? AND distance_metres=? AND movement_since=?').bind(now,combined.filter(p=>p.valid).at(-1)?.timestamp??null,JSON.stringify(combined),JSON.stringify(radio),row.id,row.samples,row.distance_metres,row.movement_since).run();
 }
 // Uses ordinary Traccar reads. It never wakes the tracker or changes its interval.
 export async function runRestSessions(env,fetcher,base,now=Date.now()){
@@ -98,7 +103,7 @@ export async function runRestSessions(env,fetcher,base,now=Date.now()){
   if(!Number.isSafeInteger(device?.id))continue;
   const positions=device?.status==='online'&&device.positionId?await get('/api/positions?id='+encodeURIComponent(device.positionId)):[];
   const raw=positions.find(p=>p.deviceId===device.id&&p.id===device.positionId),p=raw?restObservation(raw):null;
-  await observeRestSession({db:env.DB,identifier:row.identifier,owner:row.owner_uid,profile,source,samples:p?[p]:[],now,online:device.status==='online'});
+  await observeRestSession({db:env.DB,identifier:row.identifier,owner:row.owner_uid,profile,source,samples:p?[p]:[],now,online:device.status==='online',lastContact:Date.parse(device.lastUpdate)});
   if(!row.id||row.origin==='auto')continue;
   const claimed=await env.DB.prepare('UPDATE pejlo_rest_sessions SET history_checked_at=? WHERE id=? AND ended_at IS NULL AND history_checked_at<=? RETURNING reviewed_until').bind(now,row.id,now-300000).first();
   if(claimed){

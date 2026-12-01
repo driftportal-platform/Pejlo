@@ -1,4 +1,4 @@
-# Pejlo API – 0.8.92
+# Pejlo API – 0.8.93
 
 Opdateret 1. december 2026. Cloudflare Worker ESM med D1-binding `DB`, native fetch, Web Crypto og den anvendte Web Push-afhængighed. Firebase bruges til tokenvalidering, ikke som det aktuelle profillager efter D1-overførsel. Denne oversigt erstatter den tidligere beskrivelse med kun ejeradgang, UTC-dag og uden deling/kommandoer.
 
@@ -40,3 +40,5 @@ Minutjobbet kører alarmbehandling og derefter intervalautomatik, positionsfores
 API'et logger ikke automatisk hvert historisk svar, som en bestemt telefon modtog. Rå Traccar-log og dagens API-svar kan derfor ikke dokumentere alle tidligere telefonvisninger. En egentlig klientmodtagelseslog kræver særskilt implementering.
 
 Automatisk hvilestart i 0.8.92 er slået til som standard for påsatte dyreprofiler. Den gemmes som `origin=auto` med `confirmed_until`; manuelle perioder bevarer tidligere adfærd. Kun bekræftet tid medregnes i automatisk hvile, og den medregnes ikke i særskilt manuelt registrerede minutter. Ingen enhedskommandoer sendes af hvilestart.
+
+Fra 0.8.93 kan `rest_basis=wifi_ignition` starte automatisk hvile uden GPS. `radio_samples` gemmer original tid for ignition-/opladningsstatus og Wi-Fi separat fra GPS-fixTime. Online status og device.lastUpdate kan understøtte et etableret indendørs estimat, men ændrer ikke alderen på Wi-Fi/ignition. Indendørs TTL er 60 minutter for status/scanning og 6 minutter for kontakt; opstart kræver 15 minutter. IgnitionOn stopper uden GPS, og manuel hvile kan stoppes ved en off→on-overgang uden opladning.

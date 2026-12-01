@@ -1,10 +1,10 @@
-# Start her med Pejlo 0.8.92
+# Start her med Pejlo 0.8.93
 
 Opdateret 1. december 2026. Denne vejledning beskriver gældende kode. Gamle versionsnoter er historik, ikke en liste over alle trin, som skal udføres igen.
 
 ## Opdater en eksisterende installation
 
-1. Udpak den valgte ændringspakke, og læg filerne i roden af `driftportal-platform/Pejlo` med samme mapper. Kontrollér pakkens forudsatte grundversion. Pakken 0.8.92 forudsætter 0.8.91 og opdaterer web og API sammen.
+1. Udpak den valgte ændringspakke, og læg filerne i roden af `driftportal-platform/Pejlo` med samme mapper. Kontrollér pakkens forudsatte grundversion. Pakken 0.8.93 forudsætter 0.8.92 og opdaterer web og API sammen.
 2. Behold Worker `pejlo`, D1-binding `DB`, minut-cron, eksisterende runtime-variabler og secrets samt buildnøglen `MAPTILER_API_KEY`. Undlad at erstatte private konfigurationsfiler med tomme lokale byggeeksempler.
 3. Lad det eksisterende GitHub/Cloudflare-build udgive web og API sammen. Luk og åbn appen og kontrollér den viste version. En gammel åben fane kan stadig køre gammel kode.
 4. Kontroller kontakt og GPS-tider, korrekt profil, gemt hjemmepunkt og gemte Wi-Fi-adresser. Wi-Fi-hjemmeestimat kræver et bekræftet punkt på kortet, ikke en skrevet postadresse.
@@ -16,6 +16,7 @@ En dokumentationspakke med kun Markdown-filer kan uploades oven på kodeversion 
 
 | Funktion | Forudsætning |
 | --- | --- |
+| Indendørs hvile | Gem hjemmets Wi-Fi-adresser under Profil. Automatisk start, påsat tracker og eksplicit ignitionOff/batteridrift kræves; intet GPS-krav. |
 | Wi-Fi-hjemmevisning | Bekræftet hjemmepunkt, gemte Wi-Fi-adresser og en passende rapport fra trackeren. Bruger ikke routerens adgangskode eller Google Geolocation. |
 | Indlært inde/ude og batteriautomatik | Tre gemte scanninger inde og tre ude; ejeren aktiverer automatik særskilt. |
 | Intervalkommandoer og automatisk positionsforespørgsel | En konkret afprøvet tracker i `PEJLO_BATTERY_DEVICES`; eksisterende Traccar-adgang og minut-cron. |
@@ -23,7 +24,7 @@ En dokumentationspakke med kun Markdown-filer kan uploades oven på kodeversion 
 | Omtrentlig Google-mobilplacering | Traccars geolokationsopsætning samt adgang for den aktuelle Pejlo-bruger. Dette er adskilt fra Wi-Fi-estimat ved et selvvalgt hjemmepunkt. |
 | Push | VAPID-opsætning og tilmelding på telefonen. På iPhone benyttes hjemmeskærmsappen. |
 
-0.8.92 kræver ikke nye secrets eller en manuel databasemigration oven på 0.8.91. Nye felter og kandidattilstand til automatisk hvile oprettes ved brug. Automatisk hvilestart er som standard slået til for dyreprofiler med påsat tracker og kan slås fra på kortsiden. Der indsamles først nye målinger efter aktivering; gamle perioder oprettes ikke bagudrettet. Tabeller til tidligere funktioner oprettes ved relevant brug. Intervalautomatik bliver ikke aktiveret af upload.
+0.8.93 kræver ikke nye secrets eller en manuel databasemigration oven på 0.8.92. Nye felter og kandidattilstand til automatisk hvile oprettes ved brug. Automatisk hvilestart er som standard slået til for dyreprofiler med påsat tracker og kan slås fra på kortsiden. Der indsamles først nye målinger efter aktivering; gamle perioder oprettes ikke bagudrettet. Tabeller til tidligere funktioner oprettes ved relevant brug. Intervalautomatik bliver ikke aktiveret af upload.
 
 ## Ny installation eller gendannelse
 

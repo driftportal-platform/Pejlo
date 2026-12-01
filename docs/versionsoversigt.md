@@ -1,11 +1,12 @@
 # Versionsoversigt og dokumentationsrutine
 
-Gældende kode: **0.8.92**. Dokumentationen er samlet 1. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
+Gældende kode: **0.8.93**. Dokumentationen er samlet 1. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
 
 ## Seneste ændringer
 
 | Version | Ændring | Note |
 | --- | --- | --- |
+| 0.8.93 | Indendørs hvile med hjemmets Wi-Fi og ignitionOff; ignitionOn stopper uden GPS | [Detaljer](OPDATERING-0.8.93.md) |
 | 0.8.92 | Automatisk start af estimeret hvile efter 15 minutters GPS-ro, manuel stop og særskilt kilde i loggen | [Detaljer](OPDATERING-0.8.92.md) |
 | 0.8.91 | Behold sidste Wi-Fi-hjemmested som gammelt/usikkert i højst 60 minutter; ophæv ved modstridende data | [Detaljer](OPDATERING-0.8.91.md) |
 | 0.8.90 | Separat Wi-Fi-hjemmevisning med stiplet 20 m-cirkel; kræver bekræftet hjemmepunkt | [Detaljer](OPDATERING-0.8.90.md) |
@@ -20,7 +21,7 @@ Gældende kode: **0.8.92**. Dokumentationen er samlet 1. december 2026. Lokale t
 | 0.8.81 | Kortmenu samler ekstra handlinger | [Detaljer](OPDATERING-0.8.81.md) |
 | 0.8.80 | Wi-Fi-opsætning og bevarelse af oprindelige scanningstider | [Detaljer](OPDATERING-0.8.80.md) |
 
-Ældre versionsnoter beskriver historiske udgaver og kan indeholde andre menuer, tidszonevalg eller begrænsninger. De gældende vejledninger nedenfor har forrang ved installation af 0.8.92.
+Ældre versionsnoter beskriver historiske udgaver og kan indeholde andre menuer, tidszonevalg eller begrænsninger. De gældende vejledninger nedenfor har forrang ved installation af 0.8.93.
 
 ## Gældende vejledninger
 

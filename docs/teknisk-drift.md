@@ -1,4 +1,4 @@
-# Teknisk drift – Pejlo 0.8.92
+# Teknisk drift – Pejlo 0.8.93
 
 Opdateret 1. december 2026. Beskriver kode og senest dokumenterede opsætning; aktive IP-adresser, secrets, fysisk firmware og udgivelse skal kontrolleres i driften. Ansvarlig: Stefan Brun Bjerg. [Tidligere driftsvejledning og privat registerskabelon](arkiv/teknisk-drift-til-0.8.62.md) er historik, ikke aktuelle tidszoneinstruktioner.
 
@@ -60,13 +60,13 @@ Wi-Fi-ikon og batteriautomatik bruger fortsat friskhedsgrænsen på to minutter.
 
 ## Automatisk, manuel hvile og dvale
 
-`auto-rest-session.js` bruger GPS-observationer efter aktivering til at starte estimerede perioder efter 15 minutters kvalificeret ro (25 m, hastighed ≤1 km/t, mindst 6 satellitter, batteridrift). Kandidater gemmes kilde-/ejer-/profilopdelt i `pejlo_rest_auto_state`. `pejlo_rest_session_settings.auto_enabled` er slået til som standard; ændringer kontrolleres med revision. Sessionsfeltet `origin` er `manual` eller `auto`, og `confirmed_until` begrænser den automatiske optælling til bekræftet ro.
+`auto-rest-session.js` bruger GPS-observationer efter aktivering til at starte estimerede perioder efter 15 minutters kvalificeret ro (25 m, hastighed ≤1 km/t, mindst 6 satellitter, batteridrift). Fra 0.8.93 findes en separat Wi-Fi/ignition-vej uden GPS-krav: `packages/shared/indoor-rest.js` sammenholder gemt hjemmenetværk ≥-85 dBm, ignitionOff, batteridrift og online kontakt. Wi-Fi, ignition og opladningsstatus har en maksimal alder på 60 minutter, kontakt 6 minutter. Disse tider er estimatregler, ikke en dokumenteret intern scanningsfrekvens. Separate `radio_samples` bevarer oprindelig deviceTime og kontakttid; en heartbeat fornyer ikke et scans eller ignition-flags tid. `rest_basis=wifi_ignition` mærker indendørs perioder. De deler log, manuel stop og optælling med GPS-perioder. IgnitionOn kan stoppe uden GPS; manuel hvile bruger en off→on-overgang uden opladning som supplerende stopbevis. Kandidater gemmes kilde-/ejer-/profilopdelt i `pejlo_rest_auto_state`. `pejlo_rest_session_settings.auto_enabled` er slået til som standard; ændringer kontrolleres med revision. Sessionsfeltet `origin` er `manual` eller `auto`, og `confirmed_until` begrænser den automatiske optælling til bekræftet ro.
 
 Eksisterende perioder migreres som manuelle. Én aktiv periode sikres af det eksisterende unikke indeks. Manuel stop kræver nye kandidatmålinger før automatisk genstart. Opladning og mere end 5 minutters manglende rodata afslutter automatiske perioder ved sidste evidens; manuel opladningsadfærd bevares. Minutjobbet kontrollerer op til 8 profiler pr. kørsel via almindelige GET-læsninger uden nye trackerkommandoer. Automatisk start genopbygger ikke gamle hvileperioder fra historik.
 
 `/api/rest-session` lagrer perioder og stopafstand i D1, afgrænset efter tracker, ejer, profil og serverkilde. Stopafstande er 10/20/30/40/50 m, standard 40. Ændringer på en aktiv periode nulstiller bevægelsesgrundlaget fra ændringstidspunktet. Kontrol kan bruge gemt historik, så bevægelse under en lukket browser kan opdages.
 
-Opladning stopper ikke længere en eksisterende manuel periode, men opladningspunkter bruges ikke som bevægelsesbevis, og kontrol forbindes ikke hen over opladning. Eksplicit taget-af og manuelt stop kan stadig afslutte. En ny periode blokeres ved frisk opladningsstatus. GPS-hvile, manuelt registreret hvile og enhedens dvale er forskellige oplysninger.
+Opladning stopper ikke længere en eksisterende manuel periode, men opladningspunkter bruges ikke som bevægelsesbevis, og kontrol forbindes ikke hen over opladning. Eksplicit taget-af og manuelt stop kan stadig afslutte. En ny periode blokeres ved frisk opladningsstatus. GPS-hvile, Wi-Fi/ignition-estimat, manuelt registreret hvile og enhedens dvale er forskellige oplysninger.
 
 Statusbroen installeres efter [0.8.66-vejledningen](version-0.8.66.md). Dens autentificerede rapporter er særskilte fra Traccars almindelige GPS-API. Friske dvalerapporter kan indgå efter de aktuelle kvalitetsregler; gamle rapporter, online og manglende GPS beviser ikke aktuel dvale. Der sendes ingen automatisk GPS-dvalekommando i disse udgaver.
 
@@ -74,7 +74,7 @@ Statusbroen installeres efter [0.8.66-vejledningen](version-0.8.66.md). Dens aut
 
 Senest dokumenterede vært er `pejlo-server`, SSH-bruger `stefan`. Traccar ligger i `/opt/traccar`, konfiguration i `/opt/traccar/conf/traccar.xml`, log i `/opt/traccar/logs/tracker-server.log`. Offentlig trackerport er TCP 5015. Lokale LAN-/Tailscale-adresser i arkivet skal genbekræftes før brug. Brug `sudo systemctl status traccar` til kontrol; genstart ikke blot for at undersøge en log.
 
-Trackeren er Q8_H, firmware rapporteret som `Q88GX_V1.26_26/06/05 14:22`, JT808-ID `080608317309` inklusive første nul. Den 25. november blev `Asia/Shanghai` anvendt efter rå tider på UTC+8 og Future-filtrering. Loggen den 30. november viser igen rå tider syv timer foran dansk vintertid. Det er ikke samme ting som, at serveruret er forkert. Den 24. novembers UTC-valg i arkivet er et historisk trin.
+Trackeren er Q8_H, firmware rapporteret som `Q88GX_V1.26_26/06/05 14:22`, JT808-ID `080608317309` inklusive første nul. Den 25. november blev `Asia/Shanghai` anvendt efter rå tider på UTC+8 og Future-filtrering. Loggen den 30. november viser igen rå tider syv timer foran dansk vintertid. Det er ikke samme ting som, at serveruret er forkert. Om morgenen 1. december sendte trackeren i stedet rå UTC-tider; Shanghai gav positioner 8 timer for gamle. Efter UTC-valg og ny forbindelse viste loggen kl. 10.10–10.15 kun 4–9 sekunders forskel. Det aktuelle afprøvede valg er derfor UTC. Ved nye tidsændringer skal rå pakker stadig kontrolleres; gamle UTC-/Shanghai-valg er historiske observationer, ikke permanente enhedsegenskaber.
 
 Kontrollér rå pakkers tid og afkodet fixTime før et nyt tidszonevalg. Fjern ikke Future-filteret for at skjule fejlen. Den konkrete aktuelle Traccar-konfiguration og installerede version kan ikke udledes alene af denne vejledning.
 
@@ -111,4 +111,4 @@ Ved ny offentlig IP kontrolleres DNS, router/CGNAT, firewall og Googles eventuel
 
 ## Validering og vedligeholdelse
 
-0.8.92 bestod 412 lokale apptests, herunder automatisk start, manuel stop og bevaret manuel opladningsadfærd. Signaldiagnostikken er desuden kontrolleret mod en modtaget pakke med −70 dBm, delte/sammenkædede rammer, forkert ID og forkert checksum. Dette beviser ikke en fysisk scanning, en udgivelse eller en iPhone-test. Ved næste ændring opdateres [versionsoversigten](versionsoversigt.md), README og berørte vejledninger sammen med koden.
+0.8.93 bestod 423 lokale apptests, herunder automatisk start, manuel stop og bevaret manuel opladningsadfærd. Signaldiagnostikken er desuden kontrolleret mod en modtaget pakke med −70 dBm, delte/sammenkædede rammer, forkert ID og forkert checksum. Dette beviser ikke en fysisk scanning, en udgivelse eller en iPhone-test. Ved næste ændring opdateres [versionsoversigten](versionsoversigt.md), README og berørte vejledninger sammen med koden.

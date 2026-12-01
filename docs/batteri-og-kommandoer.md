@@ -1,4 +1,4 @@
-# Batteri, Find og trackerkommandoer – 0.8.92
+# Batteri, Find og trackerkommandoer – 0.8.93
 
 Opdateret 1. december 2026. Gælder den afprøvede Q8_H/JT808 med ID `080608317309`. Kommandoer er knyttet til enheden og må ikke kopieres uændret til andre ID'er. [Ældre målinger og kommandoeksempler](arkiv/batteri-og-kommandoer-til-0.8.58.md) er bevaret, men arkivets UTC-valg fra 24. november er ikke den senest dokumenterede rettelse.
 
@@ -50,10 +50,12 @@ Appens intervalændringer har egen kommandolog. Manuelle SMS-/Traccar-kommandoer
 
 ## Tid og fejlsøgning
 
-Den 25. november blev enhedens `Asia/Shanghai` brugt efter rå UTC+8-tider og Future-filtrering. Den 30. novembers log har samme rå tidsforskel til dansk vintertid. Sammenlign pakkens tid, afkodet fixTime og serverTime før ændring; ældre UTC-valg er historik. Deaktivér ikke tidsfilteret for at skjule fejl.
+Den 25. november blev enhedens `Asia/Shanghai` brugt efter rå UTC+8-tider og Future-filtrering. Den 30. novembers log har samme rå tidsforskel til dansk vintertid. Den 1. december ændrede det observerede tidsmønster sig til rå UTC. Efter valg af UTC og ny forbindelse var fixTime 4–9 sekunder fra modtagelse. UTC er det aktuelle afprøvede valg. Sammenlign altid pakkens tid, afkodet fixTime og serverTime ved nye fejl; dekoderens tidszone kan være gemt på den aktive forbindelse. Deaktivér ikke tidsfilteret for at skjule fejl.
 
 En almindelig positionsforespørgsel kan give et svar med gamle koordinater, nul satellitter og nye Wi-Fi-oplysninger. Det er ikke i sig selv en ny GPS-position. Se [logkontrol og Wi-Fi-script](teknisk-drift.md#fejlsøgning-tracker-server-og-telefon).
 
 ## Vedligeholdelse
 
 Bevar de gamle fysiske afprøvninger som historik i arkivet. Registrér nye test med tidspunkt, ønsket kommando, enhedskvittering/aflæsning hvis tilgængelig og efterfølgende rapporter. Opdater aldrig dokumentation til at hævde en fysisk test alene på baggrund af lokale softwaretests.
+
+Indendørs hvile fra 0.8.93 kan bruge hjemmets Wi-Fi og ignitionOff uden GPS. Det ændrer ingen trackerkommandoer eller rapporteringsintervaller og aktiverer ikke en ny Wi-Fi-scanning. IgnitionOn bruges som praktisk bevægelsesindikator; ikke dokumentation for målt søvn.

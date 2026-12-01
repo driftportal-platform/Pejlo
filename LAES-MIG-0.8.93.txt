@@ -1,0 +1,34 @@
+Pejlo 0.8.93 - kun ændrede filer
+
+Kræver version 0.8.92. Upload filerne med samme mappestruktur og udgiv web og API sammen.
+Bevar den eksisterende MapTiler-nøgle; dist/src/config/maps.js er derfor ikke medtaget.
+Nye databasefelter tilføjes automatisk. Ingen nye trackerkommandoer.
+Automatisk indendørs hvile kræver gemt hjemme-Wi-Fi, ignitionOff og kendt status uden opladning.
+423 lokale tests bestået. Build gennemført. Ikke fysisk afprøvet eller udgivet herfra.
+Læs docs/OPDATERING-0.8.93.md.
+
+Filer:
+README.md
+START_HER.md
+apps/api/README.md
+apps/api/auto-rest-session.js
+apps/api/rest-observation.js
+apps/api/rest-session-store.js
+apps/api/rest-session.js
+apps/api/worker.js
+apps/web/index.html
+apps/web/src/features/rest-session.js
+dist/admin/index.html
+dist/index.html
+dist/src/features/rest-session.js
+dist/src/shared/indoor-rest.js
+docs/OPDATERING-0.8.93.md
+docs/batteri-og-kommandoer.md
+docs/brugervejledning.md
+docs/ip-og-serverskift.md
+docs/teknisk-drift.md
+docs/versionsoversigt.md
+package-lock.json
+package.json
+packages/shared/indoor-rest.js
+tests/auto-rest-session.test.mjs

@@ -1,6 +1,6 @@
-# Pejlo brugervejledning – 0.8.92
+# Pejlo brugervejledning – 0.8.93
 
-Opdateret 1. december 2026. Skærmbilleder og gamle versionsnoter kan vise tidligere menuer. Denne vejledning beskriver kodeversion 0.8.92; kontrollér versionen i den app, du har åbnet.
+Opdateret 1. december 2026. Skærmbilleder og gamle versionsnoter kan vise tidligere menuer. Denne vejledning beskriver kodeversion 0.8.93; kontrollér versionen i den app, du har åbnet.
 
 ## Konto og profil
 
@@ -46,11 +46,18 @@ Serveren håndterer tilbagevending til automatik eller tidligere manuelt interva
 
 ## Automatisk og manuel hvile
 
-Automatisk start er som standard slået til under **Automatisk start og stop af hvile** på kortsiden. Der kræves mindst 15 minutters sammenhængende GPS-ro, højst 5 minutter mellem målinger, lav hastighed (højst 1 km/t), mindst 6 satellitter, positioner inden for 25 meter og bekræftet batteridrift. Trackeren skal være markeret som påsat dyret. Manglende nøjagtighedstal er ikke dokumenteret præcision. GPS kan ikke skelne sikkert mellem søvn, vågen stilstand og meget langsom bevægelse.
+Automatisk start er som standard slået til under **Automatisk start og stop af hvile** på kortsiden. Efter mindst 15 minutters ro kan den starte via to datakilder:
 
-Perioden markeres **estimeret hvile** i loggen. De 15 bekræftede minutter medregnes fra den første måling, men tiden forlænges kun ved nye kvalificerede målinger. Automatisk hvile afsluttes ved bekræftet bevægelse, opladning, taget-af eller mere end 5 minutter uden bekræftet ro; ukendt tid medregnes ikke. **Stop hvile** afslutter også en automatisk periode. Herefter kræves 15 nye minutters ro. Dagsoverblikket samler estimater uden dobbelttælling og bevarer særskilt manuel registrering.
+- **GPS:** lav hastighed (højst 1 km/t), mindst 6 satellitter, positioner inden for 25 meter, højst 5 minutter mellem målinger og bekræftet batteridrift.
+- **Indendørs estimat:** hjemmets gemte Wi-Fi registreres ved mindst -85 dBm sammen med eksplicit `ignitionOff` og batteridrift. Ingen GPS eller satellitter kræves. Kalibreret udemønster accepteres ikke. Wi-Fi og seneste ignition-/opladningsstatus må være op til 60 minutter gamle; trackeren skal være online med serverkontakt inden for 6 minutter. Den lidt længere grænse tillader de observerede 5-minutters heartbeats. Kontakt alene er ikke bevis på ro; den holder kun en allerede etableret Wi-Fi/ignition-vurdering i live.
 
-Automatikken læser kun serverens data og ændrer ikke trackerens interval eller strømtilstand. Minutjobbet skal køre for kontrol med lukket app. Dårlig GPS indenfor kan forhindre automatisk start; Wi-Fi-hjemmevisningen bliver ikke brugt som bevis på hvile.
+Perioden markeres **estimeret indendørs hvile (Wi-Fi + ignitionOff)** i loggen. Ignition tolkes her efter brugerens ønske som en praktisk bevægelsesindikator for denne tracker, ikke som målt søvn. Loui kan godt være vågen eller bevæge sig uden et nyt signal. Hjemmets Wi-Fi kan også høres i haven; dette er ikke en sikker inde/ude-måling.
+
+`ignitionOn` stopper indendørs hvile uden at vente på GPS. Opladning, taget-af, offline, en ny scanning uden passende hjemmenetværk og udløbet kontakt/status afslutter også estimatet. En ny off-periode skal vare mindst 15 minutter før genstart. Heartbeats fornyer ikke Wi-Fi-målingens alder. **Stop hvile** afslutter både manuelle og automatiske perioder; manuel start er stadig mulig. For manuel hvile kan en observeret off→on-overgang uden opladning også stoppe perioden. Eksisterende GPS-stopregler bevares.
+
+De 15 bekræftede minutter medregnes fra starten af det kvalificerede forløb. Automatisk tid forlænges kun frem til det nyeste understøttende data-/kontakttidspunkt. Dagsoverblikket samler estimater uden dobbelttælling og bevarer særskilt manuel registrering. Trackeren skal være markeret som påsat dyret. Automatisk hvile starter ikke under opladning.
+
+Automatikken læser kun serverens data og ændrer ikke trackerens interval eller strømtilstand. Minutjobbet skal køre for kontrol med lukket app. Wi-Fi-hjemmevisningens kortkoordinater bliver ikke brugt som GPS-bevis på ro.
 
 ### Manuel hvile
 
