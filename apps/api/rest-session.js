@@ -77,7 +77,7 @@ export async function observeRestSession({db,identifier,owner,profile,source='en
  if(!animalType(profile.type)||attachment?.state!=='worn')candidates.push({at:Math.max(row.started_at,Math.min(now,attachment?.since??now)),reason:'removed'});
  if(move)candidates.push({at:move.at,reason:'movement'});
  const first=candidates.sort((a,b)=>a.at-b.at)[0],end=first?.at??null,reason=first?.reason||'';
- if(end!==null)await db.prepare("UPDATE pejlo_rest_sessions SET ended_at=?,reason=?,checked_at=?,last_fix=?,samples='[]' WHERE id=? AND ended_at IS NULL AND distance_metres=? AND movement_since=?").bind(end,reason,now,move?.confirmedAt??null,row.id,row.distance_metres,row.movement_since).run();
+ if(end!==null)await db.prepare("UPDATE pejlo_rest_sessions SET ended_at=?,reason=?,checked_at=?,last_fix=?,samples='[]',radio_samples=? WHERE id=? AND ended_at IS NULL AND distance_metres=? AND movement_since=?").bind(end,reason,now,move?.confirmedAt??null,JSON.stringify(radio),row.id,row.distance_metres,row.movement_since).run();
  else await db.prepare('UPDATE pejlo_rest_sessions SET checked_at=?,last_fix=?,samples=?,radio_samples=? WHERE id=? AND ended_at IS NULL AND samples=? AND distance_metres=? AND movement_since=?').bind(now,combined.filter(p=>p.valid).at(-1)?.timestamp??null,JSON.stringify(combined),JSON.stringify(radio),row.id,row.samples,row.distance_metres,row.movement_since).run();
 }
 // Uses ordinary Traccar reads. It never wakes the tracker or changes its interval.

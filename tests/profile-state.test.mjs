@@ -31,3 +31,11 @@ test('rendering replaces the one status label and clears the badge when a profil
  renderProfileState(root,{...data,device:{...data.device,status:'offline'}},profile,now);assert.equal(root.textContent,'Offline');assert.equal(root.dataset.tone,'offline');
  renderProfileState(root,null,null,now);assert.equal(root.hidden,true);assert.equal(root.dataset.tone,'unknown');
 });
+
+test('ignition activity wins over a fresh dvale badge; old On still prevents a rest badge',()=>{
+ const d={...data,reportState:{lastSleepAt:now-100},restSamples:[{timestamp:now-500,valid:false,radio:{at:now-500,ignition:true,charging:false}}]};
+ assert.equal(profileState(d,profile,now).label,'Aktiv');
+ assert.notEqual(profileState(d,profile,now+6*60000).label,'Dvale');
+ const off={...d,restSamples:[...d.restSamples,{timestamp:now,valid:false,radio:{at:now,ignition:false,charging:false}}]};
+ assert.notEqual(profileState(off,profile,now).label,'Dvale','dvale before Off must not reappear');
+});

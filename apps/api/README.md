@@ -1,4 +1,4 @@
-# Pejlo API – 0.8.98
+# Pejlo API – 0.8.99
 
 Opdateret 1. december 2026. Cloudflare Worker ESM med D1-binding `DB`, native fetch, Web Crypto og den anvendte Web Push-afhængighed. Firebase bruges til tokenvalidering, ikke som det aktuelle profillager efter D1-overførsel. Denne oversigt erstatter den tidligere beskrivelse med kun ejeradgang, UTC-dag og uden deling/kommandoer.
 
@@ -42,3 +42,5 @@ API'et logger ikke automatisk hvert historisk svar, som en bestemt telefon modto
 Automatisk hvilestart i 0.8.92 er slået til som standard for påsatte dyreprofiler. Den gemmes som `origin=auto` med `confirmed_until`; manuelle perioder bevarer tidligere adfærd. Kun bekræftet tid medregnes i automatisk hvile, og den medregnes ikke i særskilt manuelt registrerede minutter. Ingen enhedskommandoer sendes af hvilestart.
 
 Fra 0.8.93 kan `rest_basis=wifi_ignition` starte automatisk hvile uden GPS. `radio_samples` gemmer original tid for ignition-/opladningsstatus og Wi-Fi separat fra GPS-fixTime. Online status og device.lastUpdate kan understøtte et etableret indendørs estimat, men ændrer ikke alderen på Wi-Fi/ignition. Indendørs TTL er 60 minutter for status/scanning og 6 minutter for kontakt; opstart kræver 15 minutter. IgnitionOn stopper uden GPS, og manuel hvile kan stoppes ved en off→on-overgang uden opladning.
+
+IgnitionOn har nu forrang over GPS-ro og dvalerapporter. Aktivitet vises i playikonet og statusfeltet, mens månen ikke viser hvile. Et nyt On uden opladning afslutter både manuel og automatisk hvile uden krav om en tidligere Off-måling. Automatikken afventer derefter eksplicit ignitionOff og mindst 15 minutters ny ro. Det seneste aktivitetsforløb bevares ved stop, så stille GPS alene ikke kan genstarte perioden. Manuel hvile under opladning bevares. Uden ignition-data bruges fortsat GPS-reglen.

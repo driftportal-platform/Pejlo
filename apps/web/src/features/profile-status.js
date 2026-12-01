@@ -4,7 +4,7 @@ import {reportStatus} from '../shared/report-status.js';
 import {homeWifiPosition} from '../shared/location-display.js';
 import {homeWifiStatus} from '../shared/home-wifi.js';
 import {signalStatus} from './signal-bar.js';
-import {indoorSignals} from '../shared/indoor-rest.js';
+import {indoorSignals,ignitionStatus} from '../shared/indoor-rest.js';
 import {gpsStatus} from '../shared/gps-status.js';
 
 const fresh=(at,now,age=300000)=>Number.isFinite(at)&&at<=now+10000&&now-at<=age;
@@ -17,8 +17,8 @@ export function profileStatuses(data,profile,now=Date.now()){
  sleep.detail=activity.detail+' '+mode.note;
  if(activity.state==='rest')sleep.tone='good';
  if(offline){active.tone='bad';active.detail='Tracker offline; aktivitet ukendt.';}
- else{active.tone=activity.state==='moving'?'good':'unknown';active.detail=activity.label+'. '+activity.detail;}
- const radio=indoorSignals([],data.restSamples||[],null,now).filter(r=>typeof r.ignition==='boolean'||r.conflict).at(-1);
+ else{active.tone=activity.state==='moving'?'good':'unknown';active.detail=activity.state==='active'?'GPS-bevægelse er ikke bekræftet. Trackerens ignitionOn vises i playikonet.':activity.label+'. '+activity.detail;}
+ const radio=ignitionStatus(indoorSignals([],data.restSamples||[],null,now),now);
  const radioAge=radio?now-radio.at:null;
  const radioAgeLabel=radioAge===null?'':radioAge<60000?Math.floor(radioAge/1000)+' sek.':Math.floor(radioAge/60000)+' min.';
  if(offline)ignition.detail='Tracker offline; aktivitet ukendt.';
@@ -67,7 +67,7 @@ function statusIcon(s){
 export const statusHelp={
  ignition:'Trackeraktivitet bruger ignitionOn som tegn på aktivitet og ignitionOff som tegn på ro, også uden GPS. Grønt playtegn betyder aktivitet. Blåt pausesymbol betyder ro. Efter fem minutter vises sidste status dæmpet gult med alder; efter en time, ved konflikt, offline eller opladning er aktiviteten ukendt. Det er et vejledende signal fra trackeren og beviser ikke, at Loui går eller sover.',
 
- sleep:'Månen viser mulig hvile ud fra mindst 15 minutters lav GPS-hastighed og positioner inden for 25 meter. Trackeren skal være markeret som påsat og må ikke oplade. Grøn betyder et frisk estimat – ikke målt søvn. Grå betyder, at hvile ikke kan vurderes. En gammel dvalerapport beviser ikke aktuel hvile.',
+ sleep:'Månen viser mulig hvile ud fra mindst 15 minutters lav GPS-hastighed og positioner inden for 25 meter. Trackeren skal være markeret som påsat og må ikke oplade. Grøn betyder et frisk estimat – ikke målt søvn. Grå betyder, at hvile ikke kan vurderes. En gammel dvalerapport beviser ikke aktuel hvile. IgnitionOn har forrang og ophæver hvilevisningen; der afventes ignitionOff og mindst 15 minutters ny ro.',
  active:'Pulsen viser GPS-vurderet bevægelse. Grøn kræver to friske målinger med hastighed og forskydning. Grå betyder, at bevægelse ikke kan bekræftes; det beviser ikke hvile. Rød betyder offline. At trackeren sender rapporter, er ikke i sig selv bevægelse.',
  gps:'Satellitten viser, om appen har en frisk, godkendt GPS-position. Grøn er en brugbar position. Rød kan betyde nul satellitter, tidsfejl eller en position, der afventer godkendelse. Antallet af satellitter er ikke i sig selv et mål for præcision.',
  mobile:'Stregerne viser trackerens mobilnet, ikke telefonens. Grøn betyder et brugbart rapporteret signal, rød et svagt signal. Antallet af streger følger RSSI. Manglende, gammel eller ukendt signalskala vises grå.',

@@ -1,0 +1,6 @@
+Pejlo 0.8.99 - upload over 0.8.98.
+Udgiv web og API sammen med samme mappestruktur og bevar MapTiler-nøglen.
+IgnitionOn har forrang over hvile; genstart afventer Off og 15 minutters ny ro.
+Manuel hvile under opladning bevares.
+433 tests bestået. Ingen ændring af trackerkommandoer.
+Læs docs/OPDATERING-0.8.99.md.

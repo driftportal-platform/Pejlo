@@ -43,15 +43,34 @@ export function indoorRestEvidence(signals,profile,since,now,online=true){
  return {from:eligible?from:null,until,ready:eligible&&from!==null&&until-from>=INDOOR_WAIT,reason:stopReason,wifiAt,ignitionAt:ignition?.at??null};
 }
 
-export function ignitionWake(signals,since,now){
- let off=false,charging=null;
+// A known On blocks quiet evidence until a later explicit Off. GPS alone must
+// not reopen a resting interval across an activity report.
+export function ignitionQuietBoundary(signals,since,now){
+ let boundary=since,blocked=false;
  for(const r of signals){
   if(r.at>now)continue;
-  if(r.at<=since){if(typeof r.charging==='boolean')charging=r.charging;if(r.conflict||r.charging===true)off=false;else if(typeof r.ignition==='boolean')off=!r.ignition;continue;}
+  if(r.conflict){blocked=true;continue;}
+  if(r.ignition===true)blocked=true;
+  else if(r.ignition===false&&blocked){blocked=false;boundary=Math.max(boundary,r.at);}
+ }
+ return blocked?null:boundary;
+}
+export function ignitionStatus(signals,now){
+ let status=null,charging=null;
+ for(const r of signals){
+  if(r.at>now)continue;
   if(typeof r.charging==='boolean')charging=r.charging;
-  if(r.charging===true||r.conflict){off=false;continue;}
-  if(r.ignition===false)off=true;
-  if(r.ignition===true&&off&&charging===false)return r.at;
+  if(typeof r.ignition==='boolean'||r.conflict)status=r;
+ }
+ return status?{...status,charging}:null;
+}
+export function ignitionWake(signals,since,now){
+ let charging=null;
+ for(const r of signals){
+  if(r.at>now)continue;
+  if(typeof r.charging==='boolean')charging=r.charging;
+  // An On is sufficient; a previously observed Off is not required.
+  if(r.at>since&&!r.conflict&&r.ignition===true&&charging===false)return r.at;
  }
  return null;
 }

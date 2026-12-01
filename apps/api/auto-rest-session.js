@@ -1,4 +1,4 @@
-import {indoorSignals,indoorRestEvidence,ignitionWake,INDOOR_HOLD,CONTACT_GAP} from '../../packages/shared/indoor-rest.js';
+import {indoorSignals,indoorRestEvidence,ignitionQuietBoundary,ignitionWake,INDOOR_HOLD,CONTACT_GAP} from '../../packages/shared/indoor-rest.js';
 import {quietGps,restSamples,QUIET_GAP} from '../../packages/shared/rest-observation.js';
 import {restMovement,restStopDistance} from '../../packages/shared/rest-session.js';
 import {cleanAttachment} from '../../packages/shared/attachment.js';
@@ -17,14 +17,15 @@ export async function observeAutomaticRest({db,identifier,owner,profile,source,s
  if(!worn||!online||setting?.auto_enabled===0){
   await db.prepare("UPDATE pejlo_rest_auto_state SET since_at=?,checked_at=?,samples='[]',radio_samples='[]' WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=?").bind(now,now,...args).run();return;
  }
- const recent=await db.prepare('SELECT ended_at,checked_at FROM pejlo_rest_sessions WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=? ORDER BY started_at DESC LIMIT 1').bind(...args).first();
+ const recent=await db.prepare('SELECT ended_at,checked_at,radio_samples FROM pejlo_rest_sessions WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=? ORDER BY started_at DESC LIMIT 1').bind(...args).first();
  const since=Math.max(state.since_at,profile.attachment.since,recent?.ended_at||0,recent?.checked_at||0);
- const radio=indoorSignals(unpack(state.radio_samples),samples,lastContact,now).filter(r=>r.at>=Math.max(state.since_at-INDOOR_HOLD,profile.attachment.since));
+ const radio=indoorSignals([...unpack(state.radio_samples),...unpack(recent?.radio_samples)],samples,lastContact,now).filter(r=>r.at>=Math.max(state.since_at-INDOOR_HOLD,profile.attachment.since));
  const indoor=indoorRestEvidence(radio,profile,since,now,online);
  const combined=restSamples([...unpack(state.samples),...(samples||[])],now).filter(p=>p.timestamp>=since&&p.timestamp>=now-30*60000).slice(-64);
  const saved=await db.prepare('UPDATE pejlo_rest_auto_state SET checked_at=?,samples=?,radio_samples=? WHERE identifier=? AND owner_uid=? AND profile_id=? AND source=? AND samples=? AND since_at=? AND radio_samples=? RETURNING since_at').bind(now,JSON.stringify(combined),JSON.stringify(radio),...args,state.samples,state.since_at,state.radio_samples).first();
  if(!saved)return;
- const gps=quietGps(quietRows(combined,now),now).at(-1),last=combined.at(-1);
+ const boundary=ignitionQuietBoundary(radio,since,now);
+ const gps=boundary===null?null:quietGps(quietRows(combined.filter(p=>p.timestamp>=boundary),now),now).at(-1),last=combined.at(-1);
  const indoorReady=indoor.ready,quiet=indoorReady?[indoor.from,indoor.until]:gps,basis=indoorReady?'wifi_ignition':'gps';
  if(!quiet||(!indoorReady&&(quiet[1]!==last?.timestamp||now-quiet[1]>QUIET_GAP)))return;
  // Recheck the setting and activation boundary atomically when inserting.
@@ -40,11 +41,12 @@ export async function updateAutomaticRest({db,row,profile,identifier,samples,now
  const radio=indoorSignals(unpack(row.radio_samples),samples,lastContact,now).filter(r=>r.at>=Math.max(row.started_at-INDOOR_HOLD,profile.attachment?.since||0));
  const indoor=indoorRestEvidence(radio,profile,row.started_at,now,online);
  const wifiBasis=row.rest_basis==='wifi_ignition';
- const radioStop=radio.find(r=>r.at>row.started_at&&(r.charging===true||(wifiBasis&&r.ignition===true)));
+ const radioStop=radio.find(r=>r.at>row.started_at&&(r.charging===true));
  const wake=ignitionWake(radio,Math.max(row.started_at,row.movement_since||0),now);
  const attachment=cleanAttachment(profile.attachment,identifier,now),last=current.at(-1);
  const move=restMovement(current,Math.max(row.started_at,row.movement_since||0),profile.type,now,false,restStopDistance(row.distance_metres));
- const quiet=quietGps(quietRows(current,now),now).at(-1);
+ const boundary=ignitionQuietBoundary(radio,row.started_at,now);
+ const quiet=boundary===null?null:quietGps(quietRows(current.filter(p=>p.timestamp>=boundary),now),now).at(-1);
  let confirmed=row.confirmed_until,reason='',end=null,basis=row.rest_basis;
  if(wifiBasis){if(indoor.from!==null&&indoor.from<=confirmed&&indoor.until>=confirmed)confirmed=indoor.until;}
  else if(indoor.ready&&indoor.from<=confirmed){confirmed=Math.max(confirmed,indoor.until);basis='wifi_ignition';}

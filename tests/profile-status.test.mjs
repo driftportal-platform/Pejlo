@@ -85,3 +85,11 @@ test('tracker activity follows ignition without GPS and dates unknown, old or ch
  renderProfileStatus(root,d([sample(true)]),profile,now);assert.match(root.children[1].innerHTML,/M10 7.5 16 12l-6 4.5Z/);
  assert.match(root.children[0].attrs['aria-label'],/Hvile/);assert.match(root.children[2].attrs['aria-label'],/Bevægelse/);assert.match(root.children[3].attrs['aria-label'],/GPS/);
 });
+
+test('fresh ignitionOn overrides quiet GPS and sleep reports without lighting the GPS pulse',()=>{
+ const quiet=Array.from({length:10},(_,i)=>({timestamp:now-(18-i*2)*60000,lat:56.5,lon:8.3,valid:true,charging:false,speedKph:0,satellites:15}));
+ quiet.push({timestamp:now-500,valid:false,radio:{at:now-500,ignition:true,charging:false}});
+ const d={...data,restSamples:quiet,reportState:{lastSleepAt:now-100}};
+ const s=map(d);assert.equal(s.ignition.tone,'good');assert.equal(s.sleep.tone,'unknown');assert.equal(s.active.tone,'unknown');assert.match(s.sleep.detail,/ignitionOn/);
+ assert.equal(map(d,profile,now+6*60000).sleep.tone,'unknown','a stale On does not turn back into resting');
+});

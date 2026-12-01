@@ -1,4 +1,4 @@
-# Batteri, Find og trackerkommandoer – 0.8.98
+# Batteri, Find og trackerkommandoer – 0.8.99
 
 Opdateret 1. december 2026. Gælder den afprøvede Q8_H/JT808 med ID `080608317309`. Kommandoer er knyttet til enheden og må ikke kopieres uændret til andre ID'er. [Ældre målinger og kommandoeksempler](arkiv/batteri-og-kommandoer-til-0.8.58.md) er bevaret, men arkivets UTC-valg fra 24. november er ikke den senest dokumenterede rettelse.
 

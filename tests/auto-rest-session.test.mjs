@@ -174,3 +174,44 @@ test('indoor UI names the actual source and keeps Stop hvile enabled with no GPS
  const ui=createRestSession({root,selected:()=>profile,request:async()=>({active,history:[active],canEdit:true,settings:{autoEnabled:true}}),data:()=>null,notice(){}});
  ui.sync();await new Promise(r=>setImmediate(r));assert.equal(fields.toggle.textContent,'Stop hvile');assert.equal(fields.toggle.disabled,false);assert.match(fields.status.textContent,/Estimeret indendørs hvile/);assert.match(fields.log.children[0].textContent,/Wi-Fi \+ ignitionOff/);assert.doesNotMatch(fields.status.textContent,/Mangler friske GPS/);
 });
+
+test('stationary GPS with ignitionOn cannot start auto rest; Off needs 15 new minutes',async()=>{
+ const f=await fixture();
+ const gpsRadio=(m,on)=>fix(m,{radio:{at:start+m*60000,ignition:on,charging:false}});
+ for(let m=0;m<=20;m+=2)await f.observe([gpsRadio(m,true)],m);
+ assert.equal((await f.api()).active,null);
+ for(let m=22;m<=36;m+=2)await f.observe([gpsRadio(m,false)],m);
+ assert.equal((await f.api()).active,null,'GPS before Off cannot count');
+ await f.observe([gpsRadio(38,false)],38);assert.equal((await f.api()).active.startedAt,start+22*60000);
+});
+test('GPS and manual rest stop on On even without a recorded Off transition',async()=>{
+ for(const origin of ['gps','manual']){
+  const f=await fixture();if(origin==='gps')await f.quiet();else await f.api({action:'start',id:crypto.randomUUID()});
+  await f.observe([fix(18,{radio:{at:start+18*60000,ignition:true,charging:false}})],18);
+  const state=await f.api();assert.equal(state.active,null,origin);assert.equal(state.history[0].reason,'ignition_on');
+ }
+});
+test('a single On remains a barrier despite quiet GPS without a later Off',async()=>{
+ const f=await fixture();await f.observe([fix(0,{radio:{at:start,ignition:true,charging:false}})],0);
+ for(let m=2;m<=40;m+=2)await f.observe([fix(m)],m);
+ assert.equal((await f.api()).active,null);
+});
+test('charging On preserves manual rest; noncharging On after the charger ends it',async()=>{
+ const f=await fixture();await f.api({action:'start',id:crypto.randomUUID()});
+ await f.observe([fix(1,{charging:true,radio:{at:start+60000,ignition:true,charging:true}})],1);assert.ok((await f.api()).active);
+ await f.observe([fix(2,{radio:{at:start+120000,ignition:true,charging:false}})],2);
+ assert.equal((await f.api()).active,null);assert.equal((await f.api()).history[0].reason,'ignition_on');
+});
+
+test('an ignition stop preserves its On barrier across session boundaries until explicit Off',async()=>{
+ for(const origin of ['gps','manual']){
+  const f=await fixture();if(origin==='gps')await f.quiet();else await f.api({action:'start',id:crypto.randomUUID()});
+  await f.observe([fix(18,{radio:{at:start+18*60000,ignition:true,charging:false}})],18);
+  for(let m=20;m<=40;m+=2)await f.observe([fix(m)],m);
+  assert.equal((await f.api()).active,null,origin+' must wait for Off');
+  for(let m=42;m<=56;m+=2)await f.observe([fix(m,{radio:{at:start+m*60000,ignition:false,charging:false}})],m);
+  assert.equal((await f.api()).active,null);
+  await f.observe([fix(58,{radio:{at:start+58*60000,ignition:false,charging:false}})],58);
+  assert.equal((await f.api()).active.startedAt,start+42*60000);
+ }
+});

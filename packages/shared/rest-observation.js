@@ -1,3 +1,4 @@
+import {indoorSignals,ignitionStatus,ignitionQuietBoundary} from './indoor-rest.js';
 import {distance,validPoint} from './geo.js';
 import {cleanAttachment} from './attachment.js';
 import {animalType} from './activity.js';
@@ -43,10 +44,16 @@ export function petActivityStatus(data,profile,now=Date.now()){
  if(data.device.status!=='online')return unknown('Afventer friske målinger fra en online tracker.');
  const attachment=cleanAttachment(profile.attachment,profile.trackerId,now);
  if(attachment?.state!=='worn')return unknown('Markér trackeren som påsat dyret under Indstillinger, og gem profilen.');
+ const radio=indoorSignals([],data.restSamples||[],null,now),ignition=ignitionStatus(radio,now);
+ const liveCharging=data.telemetry?.charging===true&&Number.isFinite(data.telemetry?.receivedAt)&&now-data.telemetry.receivedAt>=0&&now-data.telemetry.receivedAt<=QUIET_GAP;
+ if(liveCharging)return unknown('Trackeren oplader. Det tæller ikke som dyrets hvile.');
+ const boundary=ignitionQuietBoundary(radio,attachment.since,now);
+ if(ignition&&!ignition.conflict&&ignition.ignition===true&&ignition.charging===false&&now-ignition.at<=QUIET_GAP)return {state:'active',label:'Aktivitet registreret',detail:'Frisk ignitionOn fra trackeren. Hvile afventer ignitionOff og mindst 15 minutters ny ro. Vejledende aktivitetssignal, ikke GPS-bekræftet gang.',since:ignition.at,until:ignition.at};
+ if(boundary===null)return unknown('Trackeren har rapporteret aktivitet. Afventer ignitionOff og mindst 15 minutters ny ro.');
  const mode=reportStatus(data,now),chargeAt=data.telemetry?.receivedAt;
- if(mode.tone==='sleep'&&mode.sleepAt>=attachment.since&&data.telemetry?.charging===false&&Number.isFinite(chargeAt)&&chargeAt<=now&&now-chargeAt<=QUIET_DURATION)return {state:'rest',label:'Mulig hvile',detail:'Frisk dvalerapport fra en tracker markeret som påsat og uden opladning. Det er et estimat – ikke målt søvn.',since:mode.sleepAt,until:mode.sleepAt};
+ if(mode.tone==='sleep'&&mode.sleepAt>=boundary&&data.telemetry?.charging===false&&Number.isFinite(chargeAt)&&chargeAt<=now&&now-chargeAt<=QUIET_DURATION)return {state:'rest',label:'Mulig hvile',detail:'Frisk dvalerapport fra en tracker markeret som påsat og uden opladning. Det er et estimat – ikke målt søvn.',since:mode.sleepAt,until:mode.sleepAt};
  if(data.gpsUncertain||data.gpsProvisional||data.positionLookupFailed||data.telemetry?.gpsClockAhead)return unknown('GPS-positionen er usikker eller har en tidsfejl. Aktivitet kan ikke vurderes endnu.');
- const samples=restSamples(data.restSamples,now).filter(p=>p.timestamp>=attachment.since),last=samples.at(-1),previous=samples.at(-2);
+ const samples=restSamples(data.restSamples,now).filter(p=>p.timestamp>=boundary),last=samples.at(-1),previous=samples.at(-2);
  if(!last||now-last.timestamp>QUIET_GAP)return unknown('Der mangler friske målinger. En heartbeat alene viser ikke hvile eller bevægelse.');
  if(last.charging===true)return unknown('Trackeren oplader. Det tæller ikke som dyrets hvile.');
  if(!usable(last)||last.charging!==false)return unknown('GPS eller opladningsstatus er utilstrækkelig til at vurdere aktivitet.');
