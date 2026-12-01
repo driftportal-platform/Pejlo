@@ -3,6 +3,7 @@ import {googleAccessToken} from './google-auth.js';
 // Everything Pejlo's own database holds about one account. Tables that do not exist yet hold nothing and are skipped.
 const mailKey = email => String(email ?? '').trim().toLowerCase() || '\u0000none';
 const cleanups = [
+  ['DELETE FROM pejlo_rest_schedule_runs WHERE owner_uid=?', uid => [uid]],
   ['DELETE FROM pejlo_rest_auto_state WHERE owner_uid=?', uid => [uid]],
   ['DELETE FROM pejlo_rest_sessions WHERE owner_uid=?', uid => [uid]],
   ['DELETE FROM pejlo_rest_session_settings WHERE owner_uid=?', uid => [uid]],

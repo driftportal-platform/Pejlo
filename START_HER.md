@@ -1,4 +1,4 @@
-# Start her med Pejlo 0.8.99
+# Start her med Pejlo 0.8.100
 
 Opdateret 1. december 2026. Denne vejledning beskriver gældende kode. Gamle versionsnoter er historik, ikke en liste over alle trin, som skal udføres igen.
 
@@ -39,3 +39,5 @@ Bevar `TRACCAR_CONFIG_SECRET` sammen med D1-backup. Et aktiveret servervalg kan 
 - Tilføj en versionsnote og opdater [versionsoversigten](docs/versionsoversigt.md).
 - Skeln mellem lokalt testet kode, udgivelse og fysisk afprøvning.
 - Bevar historiske oplysninger i arkivet frem for at lade dem stå som gældende instruktioner.
+
+0.8.100 tilføjer ugeplan under Kortmenu → Hvile. Den er slået fra, indtil du vælger dage og tider og gemmer. Brug dansk tid. Ingen ændring af trackerens SMS-opsætning er nødvendig.

@@ -1,7 +1,7 @@
 import {petActivityStatus} from '../shared/rest-observation.js';
 import {icon} from '../components/icons.js';
 import {reportStatus} from '../shared/report-status.js';
-import {homeWifiPosition} from '../shared/location-display.js';
+import {homeWifiPosition,displayPosition,approximateText} from '../shared/location-display.js';
 import {homeWifiStatus} from '../shared/home-wifi.js';
 import {signalStatus} from './signal-bar.js';
 import {indoorSignals,ignitionStatus} from '../shared/indoor-rest.js';
@@ -34,6 +34,7 @@ export function profileStatuses(data,profile,now=Date.now()){
  mobile.detail=signals.mobile.value+' · '+signals.mobile.note;
  if(!offline&&signals.mobile.tone!=='unknown')mobile.tone=signals.mobile.tone==='poor'?'bad':'good';
  gps.detail=signals.satellite.value+' · '+gpsStatus(data,now).label;
+ const shown=displayPosition(data,now,profile);if(shown?.approximate&&shown.locationSource!=='homeWifi')gps.detail+='. '+approximateText(shown);
  if(!offline&&fresh(t?.receivedAt,now)){
   const p=data.position;
   if(t?.satellites===0||t?.gpsClockAhead||data.gpsUncertain||data.gpsProvisional)gps.tone='bad';

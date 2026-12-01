@@ -1501,11 +1501,11 @@ function updateAge(){
 
 
 
- $('#mobile-location-status').hidden=!mobileText;
+ $('#mobile-location-status').hidden=true;
 
 
 
- $('#mobile-location-status').textContent=mobileText+(displayed?.approximate?' Rapporteret '+ageText(displayed.timestamp)+'.':'');
+ $('#mobile-location-status').textContent='';
 
 
 

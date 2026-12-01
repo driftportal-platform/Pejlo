@@ -420,3 +420,5 @@ html{scroll-padding-top:calc(var(--status-area) + 12px)}
 #kort .map-quick-actions>.rest-session-active{background:#216d4a;color:#fff;border-color:#216d4a}
 .map-tools .manual-rest{padding:0 0 16px;margin:0 0 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
 .map-tools .manual-rest h3{margin-top:0}.map-tools .manual-rest p{font-size:13px}.map-tools .manual-rest summary{font-size:14px}
+
+.rest-schedule-day{display:grid;grid-template-columns:1fr 116px;align-items:center;gap:12px;margin:10px 0}.map-tools .rest-schedule-day label{margin:0}.map-tools .rest-schedule-day input[type=time]{width:116px;margin:0;padding:8px;font-size:16px}

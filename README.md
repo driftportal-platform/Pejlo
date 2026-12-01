@@ -1,4 +1,4 @@
-# Pejlo 0.8.99
+# Pejlo 0.8.100
 
 PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **1. december 2026** til kodeversion **0.8.93**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
 
@@ -38,7 +38,7 @@ npm run build
 
 Appbygning kræver Node mindst 20; testmiljøets Node skal også understøtte `node:sqlite`. Python-testene kræver tidszonedata; på Windows kan `python -m pip install tzdata` være nødvendigt. `MAPTILER_API_KEY` skal findes i buildmiljøet. Byg og udgiv web og API sammen. Secrets ligger i runtime, ikke i en offentlig dokumentationsfil.
 
-Seneste lokale kodekontrol: **433 tests bestod for 0.8.91**. Det er ikke en fysisk tracker-/iPhone-test og ikke en kvittering for installation i produktion.
+Seneste lokale kodekontrol: **446 tests bestod for 0.8.91**. Det er ikke en fysisk tracker-/iPhone-test og ikke en kvittering for installation i produktion.
 
 ## Drift og data
 
@@ -61,3 +61,15 @@ Kortet viser ikke længere en Wi-Fi-tekstboks. Tryk på Wi-Fi-ikonet i profilens
 Start/stop hvile ligger direkte under Find-knappen på kortet. Kortmenuen indeholder hvilestatus, indstillinger for automatisk start/stop og hvileloggen. Den tidligere hvileboks under kortet er flyttet ind i menuen. Centrer-knappen bruger et centreret SVG-sigtekorn.
 
 IgnitionOn har nu forrang over GPS-ro og dvalerapporter. Aktivitet vises i playikonet og statusfeltet, mens månen ikke viser hvile. Et nyt On uden opladning afslutter både manuel og automatisk hvile uden krav om en tidligere Off-måling. Automatikken afventer derefter eksplicit ignitionOff og mindst 15 minutters ny ro. Det seneste aktivitetsforløb bevares ved stop, så stille GPS alene ikke kan genstarte perioden. Manuel hvile under opladning bevares. Uden ignition-data bruges fortsat GPS-reglen.
+
+## Ugeplan for hvile
+
+Åbn kortmenuen og derefter Hvile → Ugeplan for hvile. Slå Brug ugeplan til, markér de ønskede ugedage og vælg et starttidspunkt for hver dag. Tryk Gem ugeplan. Tiderne følger Europe/Copenhagen, også ved sommertid. Planen er fælles for profilen; ejeren og redaktører kan ændre den, læsebrugere kan kun se den.
+
+Planen er uafhængig af automatisk start efter 15 minutters ro. Vil du kun bruge ugeplanen, slår du Start estimeret hvile automatisk fra i det andet hvileafsnit. Ved det valgte tidspunkt forsøger serveren én gang at starte planlagt hvile uden at vente 15 minutter. Trackeren skal være påsat, online med kontakt inden for seks minutter, uden opladning og senest have rapporteret ignitionOff inden for en time. Troværdig GPS-bevægelse forhindrer også starten. GPS og Wi-Fi er ikke nødvendige, hvis Off- og kontaktoplysningerne er tilgængelige. Betingelserne vurderes ved første serverkontrol efter tidspunktet, ikke nødvendigvis på sekundet.
+
+Manglende betingelser betyder, at dagens planlagte start springes over. Resultatet ses under ugeplanen. Den prøver ikke igen senere samme dag. Et allerede passeret tidspunkt starter ikke straks, når du gemmer en ny plan. Efter mere end ti minutters forsinkelse indhentes starten ikke. Under skift til vintertid udføres samme lokale tidspunkt kun én gang; et tidspunkt, som ikke findes ved skift til sommertid, springes over.
+
+Planlagt hvile vises særskilt i hvileloggen og stopper ved ignitionOn, godkendt GPS-bevægelse, opladning, afmontering eller manglende aktuelle data. Stop hvile virker også. Slår du planen fra, aflyses fremtidige starter; en allerede aktiv periode fortsætter indtil stop. Ugeplanen har intet fast sluttidspunkt. Den virker med appen lukket, når det eksisterende serverjob kører. Hvile er en registrering/et estimat, ikke målt søvn.
+
+Den lange placeringsforklaring under kortet er fjernet. Tryk på Wi-Fi-ikonet for hjemmecirklens forklaring; oplysninger om en omtrentlig mobilplacering findes ved GPS-ikonet.

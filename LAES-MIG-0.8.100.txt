@@ -1,0 +1,7 @@
+Pejlo 0.8.100 - upload over 0.8.99 som normalt.
+Bevar mappestruktur og MapTiler-nøgle. Alle ændrede filer er med.
+Ugeplan: Kortmenu > Hvile > Ugeplan for hvile. Vælg dage og tider, og gem.
+Ugeplanen er slået fra som udgangspunkt. Normal automatisk start er en separat indstilling.
+Planlagt hvile har normale stopbetingelser.
+446 tests bestået. Ingen ændring af trackerkommandoer.
+Læs docs/OPDATERING-0.8.100.md.

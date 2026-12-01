@@ -1,4 +1,4 @@
-# Pejlo API – 0.8.99
+# Pejlo API – 0.8.100
 
 Opdateret 1. december 2026. Cloudflare Worker ESM med D1-binding `DB`, native fetch, Web Crypto og den anvendte Web Push-afhængighed. Firebase bruges til tokenvalidering, ikke som det aktuelle profillager efter D1-overførsel. Denne oversigt erstatter den tidligere beskrivelse med kun ejeradgang, UTC-dag og uden deling/kommandoer.
 
@@ -44,3 +44,7 @@ Automatisk hvilestart i 0.8.92 er slået til som standard for påsatte dyreprofi
 Fra 0.8.93 kan `rest_basis=wifi_ignition` starte automatisk hvile uden GPS. `radio_samples` gemmer original tid for ignition-/opladningsstatus og Wi-Fi separat fra GPS-fixTime. Online status og device.lastUpdate kan understøtte et etableret indendørs estimat, men ændrer ikke alderen på Wi-Fi/ignition. Indendørs TTL er 60 minutter for status/scanning og 6 minutter for kontakt; opstart kræver 15 minutter. IgnitionOn stopper uden GPS, og manuel hvile kan stoppes ved en off→on-overgang uden opladning.
 
 IgnitionOn har nu forrang over GPS-ro og dvalerapporter. Aktivitet vises i playikonet og statusfeltet, mens månen ikke viser hvile. Et nyt On uden opladning afslutter både manuel og automatisk hvile uden krav om en tidligere Off-måling. Automatikken afventer derefter eksplicit ignitionOff og mindst 15 minutters ny ro. Det seneste aktivitetsforløb bevares ved stop, så stille GPS alene ikke kan genstarte perioden. Manuel hvile under opladning bevares. Uden ignition-data bruges fortsat GPS-reglen.
+
+Ugeplan 0.8.100: `pejlo_rest_session_settings.schedule_json` og `schedule_since` oprettes automatisk. `schedule-settings` bruger den eksisterende rolle- og revisionskontrol og er afgrænset til ejer, profil, tracker og serverkilde. `pejlo_rest_schedule_runs` hævder atomisk en lokal dato/starttid, så samtidige kald og efterårets gentagne time ikke starter dobbelt. Planen aktiveres ikke bagud fra gemningen; den har højst ti minutters forsinkelsesvindue. Afviste starter logges som sprunget over og gentages ikke. Konto-sletning rydder også planens kørsler.
+
+`origin=scheduled` og `rest_basis=schedule` adskiller ugeplan fra manuel og bevægelsesbaseret automatisk registrering. Varigheden tælles kun til bekræftet serverkontakt og kategoriseres som estimeret, ikke manuelt rettet hvile. Normale stop gælder fortsat; scheduled-perioder stoppes også ved opladning og datamangler. Automatisk 15-minutters start og ugeplan kan slås til/fra uafhængigt. Ingen trackerkommandoer sendes. Serverens eksisterende minutjob og op til otte profiler pr. kontrol genbruges; ved mange profiler eller driftsstop kan startvinduet overskrides og dagen springes over.
