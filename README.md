@@ -1,4 +1,4 @@
-# Pejlo 0.8.96
+# Pejlo 0.8.97
 
 PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **1. december 2026** til kodeversion **0.8.93**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
 
@@ -38,7 +38,7 @@ npm run build
 
 Appbygning kræver Node mindst 20; testmiljøets Node skal også understøtte `node:sqlite`. Python-testene kræver tidszonedata; på Windows kan `python -m pip install tzdata` være nødvendigt. `MAPTILER_API_KEY` skal findes i buildmiljøet. Byg og udgiv web og API sammen. Secrets ligger i runtime, ikke i en offentlig dokumentationsfil.
 
-Seneste lokale kodekontrol: **425 tests bestod for 0.8.91**. Det er ikke en fysisk tracker-/iPhone-test og ikke en kvittering for installation i produktion.
+Seneste lokale kodekontrol: **426 tests bestod for 0.8.91**. Det er ikke en fysisk tracker-/iPhone-test og ikke en kvittering for installation i produktion.
 
 ## Drift og data
 
@@ -57,3 +57,5 @@ Wi-Fi-ikonet viser sidste kendte hjemmenetværks styrke dæmpet gult med måling
 Trackeraktivitet har sit eget ikon ved batteriet: grønne bølger for ignitionOn og blåt pausesymbol for ignitionOff. Tryk for status og målingens alder. Efter fem minutter er signalet dateret og dæmpet gult; efter en time eller ved offline, konflikt eller opladning er det ukendt. Det er et vejledende trackersignal, som også virker uden GPS. GPS-bevægelsesikonet er bevaret.
 
 Kortet viser ikke længere en Wi-Fi-tekstboks. Tryk på Wi-Fi-ikonet i profilens statusrække for den daterede måling og forklaring af hjemmecirklens visningsradius.
+
+Start/stop hvile ligger direkte under Find-knappen på kortet. Kortmenuen indeholder hvilestatus, indstillinger for automatisk start/stop og hvileloggen. Den tidligere hvileboks under kortet er flyttet ind i menuen. Centrer-knappen bruger et centreret SVG-sigtekorn.

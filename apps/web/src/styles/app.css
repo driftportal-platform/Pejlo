@@ -409,3 +409,14 @@ html{scroll-padding-top:calc(var(--status-area) + 12px)}
 .profile-status-icon[data-tone=stale]{color:#96742f;opacity:.7;position:relative}.profile-status-age{position:absolute;top:calc(100% - 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:8px;line-height:10px;font-weight:600;pointer-events:none}.profile-status-current[data-tone=stale]{color:#96742f}
 
 .profile-status-icon[data-tone=calm],.profile-status-current[data-tone=calm]{color:#537d96}
+
+#kort .map-top{align-items:flex-start}
+#kort .map-top>#fit{display:grid;place-items:center;flex:none;padding:0;line-height:1}
+#kort .map-top>#fit svg{display:block;width:24px;height:24px;margin:0}
+#kort .map-quick-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;max-width:calc(100% - 104px);margin-right:auto;pointer-events:none}
+#kort .map-quick-actions>button{display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:auto;width:auto;min-height:44px;margin:0;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.2;box-shadow:0 3px 14px #183e3526;overflow-wrap:anywhere}
+#kort .map-quick-actions>#find svg{width:20px;height:20px;flex-shrink:0}
+#kort .map-quick-actions>.map-rest-toggle{background:#fff;color:var(--green);border:1px solid var(--line);font-size:13px}
+#kort .map-quick-actions>.rest-session-active{background:#216d4a;color:#fff;border-color:#216d4a}
+.map-tools .manual-rest{padding:0 0 16px;margin:0 0 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.map-tools .manual-rest h3{margin-top:0}.map-tools .manual-rest p{font-size:13px}.map-tools .manual-rest summary{font-size:14px}

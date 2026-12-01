@@ -9,11 +9,11 @@ export function createRestSession({root,selected,request,data,notice,scope=()=>'
  const context=()=>{const p=selected();return p?.trackerId&&animalType(p.type)?JSON.stringify([scope(),p.id,p.trackerId,p.type]):null;};
  const identity=()=>{const p=selected();return {identifier:p.trackerId,profileId:p.id,type:p.type};};
  function render(){
-  if(!key){root.hidden=true;return;}root.hidden=false;
+  if(!key){root.hidden=true;button.hidden=true;return;}root.hidden=false;button.hidden=false;
   const active=model?.active,p=selected(),d=data(),charging=d?.device?.identifier===p.trackerId&&d?.telemetry?.charging===true&&Date.now()-d.telemetry.receivedAt<=300000;
   button.textContent=busy?'Gemmer…':active?'Stop hvile':'Start hvile';button.setAttribute('aria-pressed',active?'true':'false');
   button.disabled=busy||loading||!model?.canEdit||(!active&&(p.attachment?.state!=='worn'||charging));
-  button.className=active?'primary rest-session-active':'outline-button';
+  button.className=(active?'primary rest-session-active':'outline-button')+(button.closest?.('.map-quick-actions')?' map-rest-toggle':'');
   if(auto){auto.disabled=busy||loading||!model?.canEdit;auto.checked=model?.settings?.autoEnabled!==false;}
   if(distance){distance.disabled=busy||loading||!model?.canEdit;if(!settingsDirty)distance.value=String(model?.settings?.distanceMeters??40);}
   if(saveSettings)saveSettings.disabled=busy||loading||!model?.canEdit||!settingsDirty;
@@ -30,7 +30,7 @@ export function createRestSession({root,selected,request,data,notice,scope=()=>'
  }
  async function toggle(){sync();if(busy||loading||!model?.canEdit)return;const gen=generation,expected=key,active=model.active;if(!active&&!startId)startId=crypto.randomUUID();busy=true;error='';render();
   try{const result=await request('rest-session',{...identity(),action:active?'stop':'start',id:active?.id||startId});if(gen!==generation||context()!==expected)return;model=result;startId=null;lastLoad=Date.now();renderLog();notice(active?'Hvileperioden er gemt.':'Hvile startet manuelt.');}
-  catch(e){if(gen===generation&&context()===expected){error=e.message;lastLoad=0;}}
+  catch(e){if(gen===generation&&context()===expected){error=e.message;lastLoad=0;notice('Hvile kunne ikke gemmes: '+e.message);}}
   finally{if(gen===generation&&context()===expected){busy=false;render();}}
  }
  button.onclick=()=>void toggle();
@@ -38,7 +38,7 @@ export function createRestSession({root,selected,request,data,notice,scope=()=>'
   if(busy||loading||!model?.canEdit)return;
   const enabled=auto.checked,gen=generation,expected=key;busy=true;error='';render();
   try{const result=await request('rest-session',{...identity(),action:'auto-settings',autoEnabled:enabled,revision:model.settings?.revision??0});if(gen!==generation||context()!==expected)return;model=result;lastLoad=Date.now();renderLog();notice(enabled?'Automatisk start af estimeret hvile er slået til.':'Automatisk start er slået fra. Manuel hvile er stadig tilgængelig.');}
-  catch(e){if(gen===generation&&context()===expected){error=e.message;lastLoad=0;}}
+  catch(e){if(gen===generation&&context()===expected){error=e.message;lastLoad=0;notice('Hvile kunne ikke gemmes: '+e.message);}}
   finally{if(gen===generation&&context()===expected){busy=false;render();}}
  };
 
@@ -47,8 +47,8 @@ export function createRestSession({root,selected,request,data,notice,scope=()=>'
   event.preventDefault();if(busy||loading||!model?.canEdit||!settingsDirty)return;
   const gen=generation,expected=key,meters=Number(distance.value),revision=model.settings?.revision??0,activeId=model.active?.id??null;busy=true;error='';render();
   try{const result=await request('rest-session',{...identity(),action:'settings',distanceMeters:meters,revision,activeId});if(gen!==generation||context()!==expected)return;model=result;settingsDirty=false;lastLoad=Date.now();renderLog();notice('Stopgrænse gemt: '+meters+' meter. Ændringen gælder fra nu.');}
-  catch(e){if(gen===generation&&context()===expected){error=e.message;lastLoad=0;}}
+  catch(e){if(gen===generation&&context()===expected){error=e.message;lastLoad=0;notice('Hvile kunne ikke gemmes: '+e.message);}}
   finally{if(gen===generation&&context()===expected){busy=false;render();}}
  };
- return {sync,tick(){sync();},clear(){generation++;key=null;model=null;busy=false;loading=false;startId=null;settingsDirty=false;list.replaceChildren();root.hidden=true;}};
+ return {sync,tick(){sync();},clear(){generation++;key=null;model=null;busy=false;loading=false;startId=null;settingsDirty=false;list.replaceChildren();root.hidden=true;button.hidden=true;}};
 }

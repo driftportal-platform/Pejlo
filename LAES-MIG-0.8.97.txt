@@ -1,0 +1,5 @@
+Pejlo 0.8.97 - upload over 0.8.96.
+Bevar mappestruktur og MapTiler-nøgle.
+Start/stop hvile ligger under Find på kortet. Hvilestatus, indstillinger og log er i kortmenuen.
+426 tests bestået. Ingen ændring af trackerkommandoer eller hvilebetingelser.
+Læs docs/OPDATERING-0.8.97.md.
