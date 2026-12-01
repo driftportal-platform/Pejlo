@@ -1090,7 +1090,7 @@ function renderMap(m){
 
 
   labelLayer();
-  const wifiLabel=$('#home-wifi-map-estimate');wifiLabel.hidden=point?.locationSource!=='homeWifi';wifiLabel.textContent=point?.locationSource==='homeWifi'?(point.historical?'Sidst set på hjemmets Wi-Fi · ':'Wi-Fi-estimat ved hjemmet · ')+'område 20 m · målt '+ageText(point.timestamp)+(point.historical?' · aktuel placering usikker':''):'';
+  const wifiLabel=$('#home-wifi-map-estimate');wifiLabel.hidden=true;wifiLabel.textContent='';
 
   m.profile(p,{...current,position:point},{showRoute,showHome,showDistanceLine:showDistanceLine&&!point?.approximate,showRings});
 

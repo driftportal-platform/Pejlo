@@ -11,7 +11,7 @@ test('fresh strong home Wi-Fi places the display at home with a chosen 20 m area
  const before=JSON.stringify(data),p=displayPosition(data,now,profile);
  assert.deepEqual([p.lat,p.lon,p.displayRadius],[profile.home.lat,profile.home.lon,20]);
  assert.equal(p.accuracy,null);assert.equal(p.approximate,true);assert.equal(p.locationSource,'homeWifi');
- assert.match(approximateText(p),/Wi-Fi-estimat/);assert.match(approximateText(p),/ikke en præcision/);
+ assert.match(approximateText(p),/Hjemmets Wi-Fi registreret/);assert.match(approximateText(p),/ikke en målt præcision/);
  assert.equal(JSON.stringify(data),before);assert.equal(data.position,gps);assert.equal(data.route[0],gps);
  assert.equal(displayPosition(data,now),gps,'no profile cannot infer a home');
 });
@@ -36,7 +36,7 @@ test('saved Wi-Fi retains its real timestamp and expires back to GPS without sta
  assert.equal(displayPosition(saved,now,profile).timestamp,now-10000);
  const remembered=displayPosition(saved,now+120000,profile);
  assert.equal(remembered.historical,true);assert.equal(remembered.timestamp,now-10000);
- assert.match(approximateText(remembered),/aktuel placering er usikker/);
+ assert.match(approximateText(remembered),/anslået ved hjemmet; afventer ny scanning/);
  assert.equal(displayPosition(saved,now+HOME_WIFI_HOLD_MS,profile),gps);
  const newerForeign={...saved,telemetry:{...saved.telemetry,wifiMeasuredAt:now,wifiAccessPoints:[{macAddress:'28:BD:89:05:5C:47',signalStrength:-40}]}};
  assert.equal(displayPosition(newerForeign,now,profile),gps,'newest scan must supersede the old matching scan');

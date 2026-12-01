@@ -38,7 +38,7 @@ export function displayPosition(data,now=Date.now(),profile){
 }
 export function approximateText(point){
  if(!point?.approximate)return '';
- if(point.locationSource==='homeWifi')return (point.historical?'Sidst set på hjemmets Wi-Fi. Afventer ny scanning; aktuel placering er usikker. ':'Wi-Fi-estimat ved hjemmet. ')+'Vist område 20 m fra hjemmepunktet. Området er valgt til visningen; Wi-Fi dokumenterer ikke en præcision på 20 m.';
+ if(point.locationSource==='homeWifi')return 'Hjemmets Wi-Fi registreret. Placeringen er anslået ved hjemmet'+(point.historical?'; afventer ny scanning':'')+'. Cirkelradius 20 m er valgt til visningen og er ikke en målt præcision. Wi-Fi kan ikke alene afgøre, om trackeren er inde eller ude.';
  const radius=point.accuracy>=1000?(point.accuracy/1000).toLocaleString('da-DK',{maximumFractionDigits:1})+' km':Math.round(point.accuracy)+' m';
  return 'Omtrentlig mobil-/Wi-Fi-placering · usikkerhedsradius ca. '+radius+'. Området er et estimat, ikke en præcis position.';
 }

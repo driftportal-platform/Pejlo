@@ -1,4 +1,4 @@
-# Teknisk drift – Pejlo 0.8.95
+# Teknisk drift – Pejlo 0.8.96
 
 Opdateret 1. december 2026. Beskriver kode og senest dokumenterede opsætning; aktive IP-adresser, secrets, fysisk firmware og udgivelse skal kontrolleres i driften. Ansvarlig: Stefan Brun Bjerg. [Tidligere driftsvejledning og privat registerskabelon](arkiv/teknisk-drift-til-0.8.62.md) er historik, ikke aktuelle tidszoneinstruktioner.
 

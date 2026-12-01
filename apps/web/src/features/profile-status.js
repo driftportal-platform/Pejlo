@@ -1,6 +1,7 @@
 import {petActivityStatus} from '../shared/rest-observation.js';
 import {icon} from '../components/icons.js';
 import {reportStatus} from '../shared/report-status.js';
+import {homeWifiPosition} from '../shared/location-display.js';
 import {homeWifiStatus} from '../shared/home-wifi.js';
 import {signalStatus} from './signal-bar.js';
 import {indoorSignals} from '../shared/indoor-rest.js';
@@ -43,6 +44,7 @@ export function profileStatuses(data,profile,now=Date.now()){
  const ageLabel=age===null?'':age<60000?Math.floor(age/1000)+' sek.':Math.floor(age/60000)+' min.';
  wifi.level=(w.fresh||dated)&&strongest?(strongest.rssi>=-50?3:strongest.rssi>=-75?2:1):0;
  wifi.detail=!w.config.macs.length?'Hjemmets Wi-Fi er ikke sat op':dated?'Sidst målt: '+strongest.rssi+' dBm · '+ageLabel+' siden · afventer ny scanning':!w.fresh?'Ingen frisk Wi-Fi-måling'+(strongest&&age!==null?' · sidst målt '+strongest.rssi+' dBm, '+ageLabel+' siden':''):strongest?strongest.rssi+' dBm · hjemmets Wi-Fi registreret':'Hjemmets Wi-Fi ikke set i seneste scanning; det beviser ikke, at trackeren er udenfor.';
+ if(homeWifiPosition(data,profile,now))wifi.detail+='. Placeringen er anslået ved hjemmet. Cirkelradius 20 m er valgt til visningen og er ikke en målt præcision.';
  if(dated){wifi.tone='stale';wifi.ageLabel=ageLabel;}
  else if(w.config.macs.length&&w.fresh)wifi.tone=strongest&&strongest.rssi>=-75?'good':'bad';
  if(!offline&&fresh(t?.batteryMeasuredAt??t?.receivedAt,now,900000)&&Number.isFinite(t?.battery)&&t.battery>=0&&t.battery<=100){battery.tone=t.battery>20?'good':'bad';battery.detail=t.battery+' %';battery.percent=t.battery;}

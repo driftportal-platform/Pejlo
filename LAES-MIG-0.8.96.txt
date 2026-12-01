@@ -1,0 +1,5 @@
+Pejlo 0.8.96 - upload over 0.8.95.
+Bevar mappestruktur og MapTiler-nøgle.
+Wi-Fi-tekstboksen er fjernet fra kortet. Tryk på Wi-Fi-ikonet for oplysninger.
+Build og 24 relevante tests bestået. Ingen ændring af trackerkommandoer eller hvilebetingelser.
+Læs docs/OPDATERING-0.8.96.md.
