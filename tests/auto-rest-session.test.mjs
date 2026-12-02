@@ -215,3 +215,41 @@ test('an ignition stop preserves its On barrier across session boundaries until 
   assert.equal((await f.api()).active.startedAt,start+42*60000);
  }
 });
+
+// Regression: Dec 2 indoor reports repeatedly switched ignition with no satellites.
+const indoorOn=(m,extra={})=>radio(m,{ignition:true,gpsUnavailable:true,...extra});
+async function freshIndoorStart(f){for(let m=0;m<=16;m+=2)await f.observe([indoorOn(m)],m,contact(m));}
+test('fresh home scans without GPS start estimated indoor rest despite repeated On',async()=>{
+ const f=await wifiFixture();
+ for(let m=0;m<=14;m+=2){await f.observe([indoorOn(m)],m,contact(m));assert.equal((await f.api()).active,null);}
+ await f.observe([indoorOn(16)],16,contact(16));let state=await f.api();assert.equal(state.active.basis,'wifi_indoor');assert.equal(state.active.startedAt,start);
+ await f.observe([indoorOn(18)],18,contact(18));assert.equal((await f.api()).active.confirmedUntil,start+18*60000);
+ await f.api({action:'stop',id:state.active.id},start+19*60000);assert.equal((await f.api()).active,null);
+});
+test('indoor On fallback needs explicit missing GPS, strong configured Wi-Fi and known battery operation',async()=>{
+ for(const extra of [{gpsUnavailable:false},{gpsUnavailable:null},{wifi:[]},{wifi:[{mac,rssi:-81}]},{wifi:[{mac:'AA:BB:CC:DD:EE:FF',rssi:-50}]},{charging:true},{charging:null}]){
+  const f=await wifiFixture();for(let m=0;m<=20;m+=2)await f.observe([indoorOn(m,extra)],m,contact(m));assert.equal((await f.api()).active,null,JSON.stringify(extra));
+ }
+});
+test('indoor fallback ends on charging, foreign Wi-Fi, usable GPS with On, or stale scans',async()=>{
+ for(const mode of ['charging','foreign','gps','stale']){
+  const f=await wifiFixture();await freshIndoorStart(f);assert.ok((await f.api()).active);
+  const extra=mode==='charging'?{charging:true}:mode==='foreign'?{wifi:[{mac:'AA:BB:CC:DD:EE:FF',rssi:-50}]}:{gpsUnavailable:false};
+  if(mode==='stale')for(const m of [20,23])await f.observe([],m,contact(m));else await f.observe([indoorOn(18,extra)],18,contact(18));
+  const state=await f.api();assert.equal(state.active,null,mode);
+ }
+});
+test('same-time query On/Off conflicts do not reset an otherwise supported indoor run',async()=>{
+ const f=await wifiFixture();for(let m=0;m<=16;m+=2){const on=indoorOn(m);await f.observe(m===8?[on,indoorOn(m,{ignition:false})]:[on],m,contact(m));}
+ assert.equal((await f.api()).active.startedAt,start);assert.equal((await f.api()).active.basis,'wifi_indoor');
+});
+test('manual rest tolerates indoor On, keeps manual stop, and still permits charging',async()=>{
+ const f=await wifiFixture(),id=crypto.randomUUID();await f.api({action:'start',id});
+ await f.observe([indoorOn(2)],2,contact(2));assert.equal((await f.api()).active.id,id);
+ await f.observe([indoorOn(4,{charging:true})],4,contact(4));assert.equal((await f.api()).active.id,id);
+ await f.api({action:'stop',id},start+5*60000);assert.equal((await f.api()).active,null);
+});
+test('actual Traccar observation explicitly carries unavailable GPS into indoor evidence',()=>{
+ const raw={fixTime:new Date(start).toISOString(),deviceTime:new Date(start).toISOString(),serverTime:new Date(start+1000).toISOString(),valid:false,latitude:56.55635,longitude:8.32994,speed:0,attributes:{sat:0,ignition:true,charge:false},network:{wifiAccessPoints:[{macAddress:mac,signalStrength:-68}]}};
+ const observation=restObservation(raw);assert.equal(observation.radio.gpsUnavailable,true);assert.equal(observation.radio.ignition,true);
+});

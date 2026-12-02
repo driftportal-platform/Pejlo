@@ -1,6 +1,6 @@
-# Pejlo brugervejledning – 0.8.102
+# Pejlo brugervejledning – 0.8.103
 
-Opdateret 1. december 2026. Skærmbilleder og gamle versionsnoter kan vise tidligere menuer. Denne vejledning beskriver kodeversion 0.8.93; kontrollér versionen i den app, du har åbnet.
+Opdateret 2. december 2026. Skærmbilleder og gamle versionsnoter kan vise tidligere menuer. Denne vejledning beskriver kodeversion 0.8.103; kontrollér versionen i den app, du har åbnet.
 
 ## Konto og profil
 
@@ -53,7 +53,7 @@ Automatisk start er som standard slået til under **Automatisk start og stop af 
 
 Perioden markeres **estimeret indendørs hvile (Wi-Fi + ignitionOff)** i loggen. Ignition tolkes her efter brugerens ønske som en praktisk bevægelsesindikator for denne tracker, ikke som målt søvn. Loui kan godt være vågen eller bevæge sig uden et nyt signal. Hjemmets Wi-Fi kan også høres i haven; dette er ikke en sikker inde/ude-måling.
 
-`ignitionOn` stopper indendørs hvile uden at vente på GPS. Opladning, taget-af, offline, en ny scanning uden passende hjemmenetværk og udløbet kontakt/status afslutter også estimatet. En ny off-periode skal vare mindst 15 minutter før genstart. Heartbeats fornyer ikke Wi-Fi-målingens alder. **Stop hvile** afslutter både manuelle og automatiske perioder; manuel start er stadig mulig. For manuel hvile kan en observeret off→on-overgang uden opladning også stoppe perioden. Eksisterende GPS-stopregler bevares.
+Uden det friske Wi-Fi-alternativ uden GPS i 0.8.103 stopper `ignitionOn` indendørs hvile uden at vente på GPS. Opladning, taget-af, offline, en ny scanning uden passende hjemmenetværk og udløbet kontakt/status afslutter også estimatet. En ny off-periode skal vare mindst 15 minutter før genstart. Heartbeats fornyer ikke Wi-Fi-målingens alder. **Stop hvile** afslutter både manuelle og automatiske perioder; manuel start er stadig mulig. For manuel hvile kan en observeret off→on-overgang uden opladning også stoppe perioden. Eksisterende GPS-stopregler bevares.
 
 De 15 bekræftede minutter medregnes fra starten af det kvalificerede forløb. Automatisk tid forlænges kun frem til det nyeste understøttende data-/kontakttidspunkt. Dagsoverblikket samler estimater uden dobbelttælling og bevarer særskilt manuel registrering. Trackeren skal være markeret som påsat dyret. Automatisk hvile starter ikke under opladning.
 
@@ -112,7 +112,7 @@ Kortet viser ikke længere en Wi-Fi-tekstboks. Tryk på Wi-Fi-ikonet i profilens
 
 Start/stop hvile ligger direkte under Find-knappen på kortet. Kortmenuen indeholder hvilestatus, indstillinger for automatisk start/stop og hvileloggen. Den tidligere hvileboks under kortet er flyttet ind i menuen. Centrer-knappen bruger et centreret SVG-sigtekorn.
 
-IgnitionOn har nu forrang over GPS-ro og dvalerapporter. Aktivitet vises i playikonet og statusfeltet, mens månen ikke viser hvile. Et nyt On uden opladning afslutter både manuel og automatisk hvile uden krav om en tidligere Off-måling. Automatikken afventer derefter eksplicit ignitionOff og mindst 15 minutters ny ro. Det seneste aktivitetsforløb bevares ved stop, så stille GPS alene ikke kan genstarte perioden. Manuel hvile under opladning bevares. Uden ignition-data bruges fortsat GPS-reglen.
+Uden det friske hjemme-Wi-Fi-alternativ beskrevet nedenfor har ignitionOn forrang over GPS-ro og dvalerapporter. Aktivitet vises i playikonet og statusfeltet, mens månen ikke viser hvile. Et nyt On uden opladning afslutter både manuel og automatisk hvile uden krav om en tidligere Off-måling. Automatikken afventer derefter eksplicit ignitionOff og mindst 15 minutters ny ro. Det seneste aktivitetsforløb bevares ved stop, så stille GPS alene ikke kan genstarte perioden. Manuel hvile under opladning bevares. Uden ignition-data bruges fortsat GPS-reglen.
 
 ## Ugeplan for hvile
 
@@ -122,10 +122,20 @@ Planen er uafhængig af automatisk start efter 15 minutters ro. Vil du kun bruge
 
 Manglende betingelser betyder, at dagens planlagte start springes over. Resultatet ses under ugeplanen. Den prøver ikke igen senere samme dag. Et allerede passeret tidspunkt starter ikke straks, når du gemmer en ny plan. Efter mere end ti minutters forsinkelse indhentes starten ikke. Under skift til vintertid udføres samme lokale tidspunkt kun én gang; et tidspunkt, som ikke findes ved skift til sommertid, springes over.
 
-Planlagt hvile vises særskilt i hvileloggen og stopper ved ignitionOn, godkendt GPS-bevægelse, opladning, afmontering eller manglende aktuelle data. Stop hvile virker også. Slår du planen fra, aflyses fremtidige starter; en allerede aktiv periode fortsætter indtil stop. Ugeplanen har intet fast sluttidspunkt. Den virker med appen lukket, når det eksisterende serverjob kører. Hvile er en registrering/et estimat, ikke målt søvn.
+Planlagt hvile vises særskilt i hvileloggen og stopper ved ignitionOn (undtagen det understøttede Wi-Fi-alternativ i 0.8.103), godkendt GPS-bevægelse, opladning, afmontering eller manglende aktuelle data. Stop hvile virker også. Slår du planen fra, aflyses fremtidige starter; en allerede aktiv periode fortsætter indtil stop. Ugeplanen har intet fast sluttidspunkt. Den virker med appen lukket, når det eksisterende serverjob kører. Hvile er en registrering/et estimat, ikke målt søvn.
 
 Den lange placeringsforklaring under kortet er fjernet. Tryk på Wi-Fi-ikonet for hjemmecirklens forklaring; oplysninger om en omtrentlig mobilplacering findes ved GPS-ikonet.
 
 Ved aktivitet får nyere, brugbar GPS nu forrang over en dateret Wi-Fi-hjemmevisning. Både ignitionOn og den godkendte GPS-position skal være højst fem minutter gamle og nyere end Wi-Fi-målingen. GPS kræver mindst seks rapporterede satellitter, kendt batteridrift og højst 25 meters angivet nøjagtighed, hvis den findes. En position, der afventer bekræftelse eller er markeret usikker, bruges ikke til denne regel. Derfor kan også små positionsændringer ved hjemmet vises, uden at der først kræves 40 meters afstand og to målinger med ganghastighed. IgnitionOn alene er stadig ikke en position. En frisk Wi-Fi-scanning bevarer den eksisterende prioritet. Hvile, geofence, rapporteringsinterval og rå GPS-data ændres ikke.
 
 På kortet er der nu en opdateringsknap med cirkelpile ved siden af centrer-knappen. Den bruger Bed om ny position, som stadig findes i kortmenuen. Ikonet roterer under afsendelse og mens der ventes på position, i højst 90 sekunder efter forespørgslen. Der vises en kort besked om afsendelse, kø eller fejl, og en ny GPS-position bekræftes særskilt. En afsendt forespørgsel garanterer ikke en ny GPS-måling eller en Wi-Fi-scanning. Samme adgangsrettigheder som før gælder.
+
+## Indendørs hvile i 0.8.103
+
+Efter 15 minutters sammenhængende hjemme-Wi-Fi kan automatisk hvile nu starte, selv om ignitionOn gentages, når GPS udtrykkeligt mangler. Mindst ét gemt hjemmenetværk skal måles ved mindst −75 dBm; et kalibreret udemønster accepteres ikke. Wi-Fi-scanning, GPS-status og kendt batteridrift skal hver være højst seks minutter gamle. Trackeren skal være påsat og online med løbende kontakt. Heartbeats fornyer ikke målingerne. Der kræves nye observationer efter aktivering; tidligere hvile efterregistreres ikke.
+
+Perioden mærkes **Estimeret indendørs ro (Wi-Fi uden GPS)**. IgnitionOn alene nulstiller eller stopper ikke denne vurdering; den kan derfor omfatte vågen aktivitet i hjemmets Wi-Fi-område og er ikke målt søvn. Gråt playikon forklarer det rå On-signal, mens månen kan vise mulig hvile. Gamle, uændrede koordinater bruges ikke som GPS-bevis på ro.
+
+Godkendt GPS-bevægelse, opladning, afmontering, offline, manglende aktuelle data eller en frisk scanning uden passende hjemmenetværk afslutter det automatiske estimat. Når den særlige Wi-Fi-vurdering ikke er understøttet, gælder de almindelige ignitionOn/GPS-stopregler igen. Den eksisterende Wi-Fi + eksplicit Off-vej er bevaret med sin 60-minutters statusgrænse. Manuel hvile kan stadig startes under opladning og stoppes med **Stop hvile**. Ugeplanen kan også benytte det friske Wi-Fi-alternativ ved sit starttidspunkt, uden at vente 15 minutter; dens øvrige stopbetingelser gælder stadig.
+
+Upload pakken over 0.8.102 som normalt, med web og API sammen. Bevar MapTiler-nøglen og eksisterende serveropsætning. Se [versionsnoten](OPDATERING-0.8.103.md).

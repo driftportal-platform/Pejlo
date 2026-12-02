@@ -1,6 +1,6 @@
 import {cleanRestSchedule,validRestSchedule} from '../../packages/shared/rest-schedule.js';
 import {observeScheduledRest,updateScheduledRest} from './scheduled-rest.js';
-import {indoorSignals,ignitionWake} from '../../packages/shared/indoor-rest.js';
+import {indoorSignals,indoorRestEvidence,restIgnitionSignals,ignitionWake} from '../../packages/shared/indoor-rest.js';
 import {observeAutomaticRest,updateAutomaticRest} from './auto-rest-session.js';
 import {activityAccess} from './activity-access.js';
 import {ensureFamily} from './family.js';
@@ -12,7 +12,7 @@ import {restObservation} from './rest-observation.js';
 import {ensureRest} from './rest-store.js';
 import {animalType} from '../../packages/shared/activity.js';
 const fail=(status,message)=>{throw Object.assign(Error(message),{status});};
-const clean=r=>r?{id:r.id,startedAt:r.started_at,endedAt:r.ended_at,reason:r.reason,checkedAt:r.checked_at,lastFixAt:r.last_fix,distanceMeters:restStopDistance(r.distance_metres),origin:r.origin==='scheduled'?'scheduled':r.origin==='auto'?'auto':'manual',basis:r.rest_basis==='schedule'?'schedule':r.rest_basis==='wifi_ignition'?'wifi_ignition':'gps',confirmedUntil:r.origin!=='manual'?r.confirmed_until:null,conditionsSinceAt:Math.max(r.started_at,r.movement_since||0)}:null;
+const clean=r=>r?{id:r.id,startedAt:r.started_at,endedAt:r.ended_at,reason:r.reason,checkedAt:r.checked_at,lastFixAt:r.last_fix,distanceMeters:restStopDistance(r.distance_metres),origin:r.origin==='scheduled'?'scheduled':r.origin==='auto'?'auto':'manual',basis:r.rest_basis==='wifi_indoor'?'wifi_indoor':r.rest_basis==='schedule'?'schedule':r.rest_basis==='wifi_ignition'?'wifi_ignition':'gps',confirmedUntil:r.origin!=='manual'?r.confirmed_until:null,conditionsSinceAt:Math.max(r.started_at,r.movement_since||0)}:null;
 export async function restSessionAPI({db,uid,query,input,source='environment',now=Date.now()}){
  const v=input||query,{owner,editable,profile}=await activityAccess(db,uid,v,input);
  if(!profile||!v.identifier)fail(400,'Vælg et kæledyr med en tilknyttet tracker.');
@@ -84,8 +84,11 @@ export async function observeRestSession({db,identifier,owner,profile,source='en
  const move=restMovement(historical?all:combined,Math.max(row.started_at,row.movement_since||0,chargingAt),profile.type,now,historical,restStopDistance(row.distance_metres));
  let oldRadio=[];try{oldRadio=JSON.parse(row.radio_samples);}catch{}
  const radio=indoorSignals(oldRadio,samples,lastContact,now);
- const ignition=ignitionWake(radio,Math.max(row.started_at,row.movement_since||0,chargingAt),now);
+ const indoor=indoorRestEvidence(radio,profile,row.started_at,now,online);
+ const ignition=ignitionWake(restIgnitionSignals(radio,indoor),Math.max(row.started_at,row.movement_since||0,chargingAt),now);
  const candidates=[];
+ const priorIndoor=indoorRestEvidence(oldRadio,profile,row.started_at,now,online);
+ if(priorIndoor.fallbackAllowed&&indoor.reason==='wifi_lost'&&indoor.wifiAt>row.started_at)candidates.push({at:indoor.wifiAt,reason:'wifi_lost'});
  if(ignition!==null)candidates.push({at:ignition,reason:'ignition_on'});
  if(!animalType(profile.type)||attachment?.state!=='worn')candidates.push({at:Math.max(row.started_at,Math.min(now,attachment?.since??now)),reason:'removed'});
  if(move)candidates.push({at:move.at,reason:'movement'});

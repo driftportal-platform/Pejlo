@@ -1,4 +1,4 @@
-import {indoorSignals,ignitionStatus,ignitionQuietBoundary} from './indoor-rest.js';
+import {indoorSignals,indoorRestEvidence,restIgnitionSignals,ignitionStatus,ignitionQuietBoundary} from './indoor-rest.js';
 import {distance,validPoint} from './geo.js';
 import {cleanAttachment} from './attachment.js';
 import {animalType} from './activity.js';
@@ -47,7 +47,10 @@ export function petActivityStatus(data,profile,now=Date.now()){
  const radio=indoorSignals([],data.restSamples||[],null,now),ignition=ignitionStatus(radio,now);
  const liveCharging=data.telemetry?.charging===true&&Number.isFinite(data.telemetry?.receivedAt)&&now-data.telemetry.receivedAt>=0&&now-data.telemetry.receivedAt<=QUIET_GAP;
  if(liveCharging)return unknown('Trackeren oplader. Det tæller ikke som dyrets hvile.');
- const boundary=ignitionQuietBoundary(radio,attachment.since,now);
+ const indoor=indoorRestEvidence(radio,profile,attachment.since,now,true);
+ if(indoor.ready&&(indoor.basis==='wifi_indoor'||indoor.fallbackAllowed))return {state:'rest',label:'Mulig hvile',detail:'Estimeret indendørs ro: mindst 15 minutter med hjemmets Wi-Fi, manglende GPS og kendt batteridrift. IgnitionOn alene beviser ikke bevægelse her. Ikke målt søvn.',since:indoor.from,until:indoor.until,indoorContext:true};
+ if(indoor.fallbackAllowed)return {...unknown('Hjemmets Wi-Fi registreres uden GPS. Afventer mindst 15 minutters indendørs ro; ignitionOn alene nulstiller ikke perioden.'),indoorContext:true};
+ const boundary=ignitionQuietBoundary(restIgnitionSignals(radio,indoor),attachment.since,now);
  if(ignition&&!ignition.conflict&&ignition.ignition===true&&ignition.charging===false&&now-ignition.at<=QUIET_GAP)return {state:'active',label:'Aktivitet registreret',detail:'Frisk ignitionOn fra trackeren. Hvile afventer ignitionOff og mindst 15 minutters ny ro. Vejledende aktivitetssignal, ikke GPS-bekræftet gang.',since:ignition.at,until:ignition.at};
  if(boundary===null)return unknown('Trackeren har rapporteret aktivitet. Afventer ignitionOff og mindst 15 minutters ny ro.');
  const mode=reportStatus(data,now),chargeAt=data.telemetry?.receivedAt;

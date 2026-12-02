@@ -115,3 +115,15 @@ test('a running planned period survives plan/auto disabling but expires without 
  assert.ok((await f.api()).active);await f.observe([f.sample()],now+61*60000);
  assert.equal((await f.api()).active,null);assert.equal((await f.api()).history[0].reason,'data_gap');
 });
+
+test('scheduled indoor rest tolerates On only with fresh strong home scans and missing GPS',async()=>{
+ for(const stop of ['charging','foreign','stale']){
+  const f=await fixture();f.profile.homeWifi={macs:['28:BD:89:05:5C:10']};await f.enable();
+  const extra={ignition:true,gpsUnavailable:true,wifi:[{mac:'28:BD:89:05:5C:10',rssi:-68}]};
+  await f.observe([f.sample(now,extra)]);assert.equal((await f.api()).active.origin,'scheduled');
+  await f.observe([f.sample(now+2*60000,extra)],now+2*60000);assert.ok((await f.api()).active);
+  if(stop==='stale')await f.observe([],now+9*60000);
+  else await f.observe([f.sample(now+4*60000,{...extra,...(stop==='charging'?{charging:true}:{wifi:[{mac:'AA:BB:CC:DD:EE:FF',rssi:-60}]})})],now+4*60000);
+  assert.equal((await f.api()).active,null,stop);
+ }
+});

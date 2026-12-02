@@ -93,3 +93,9 @@ test('fresh ignitionOn overrides quiet GPS and sleep reports without lighting th
  const s=map(d);assert.equal(s.ignition.tone,'good');assert.equal(s.sleep.tone,'unknown');assert.equal(s.active.tone,'unknown');assert.match(s.sleep.detail,/ignitionOn/);
  assert.equal(map(d,profile,now+6*60000).sleep.tone,'unknown','a stale On does not turn back into resting');
 });
+
+test('estimated indoor rest and raw ignitionOn do not show contradictory green play',()=>{
+ const samples=Array.from({length:9},(_,i)=>{const at=now-(16-i*2)*60000;return {timestamp:at,valid:false,satellites:0,charging:false,speedKph:0,radio:{at,gpsUnavailable:true,ignition:true,charging:false,wifi:[{mac:'28:BD:89:05:5C:10',rssi:-68}]}};});
+ const s=map({...data,restSamples:samples,gpsUncertain:true,telemetry:{...data.telemetry,satellites:0}});
+ assert.equal(s.sleep.tone,'good');assert.equal(s.ignition.tone,'unknown');assert.match(s.ignition.detail,/ikke som bevægelse/);
+});

@@ -1,0 +1,17 @@
+Pejlo 0.8.103 - 2. december 2026
+
+Ændringspakke over 0.8.102. Tidligere ændringer bevares i installationen.
+Udpak og upload filerne til samme mapper i GitHub som normalt.
+Udgiv web og API sammen gennem eksisterende build.
+Bevar MAPTILER_API_KEY og øvrige secrets/bindings/cron.
+dist/src/config/maps.js er bevidst udeladt for at bevare kortnøglen.
+Ingen trackerkommandoer eller intervalændringer er nødvendige.
+
+Efter upload: luk/genåbn appen og kontrollér version 0.8.103.
+Automatisk hvile kræver påsat tracker og automatik slået til.
+Friske, stærke hjemme-Wi-Fi-scanninger uden GPS kan give estimeret hvile efter 15 minutter trods gentaget On.
+Det er et groft estimat og kan omfatte vågen aktivitet hjemme.
+Manuel start/stop bevares. Manuel hvile må stadig bruges under opladning.
+Se docs/OPDATERING-0.8.103.md.
+
+Build og 457 lokale tests bestået. Fysisk efterprøvning efter upload mangler.

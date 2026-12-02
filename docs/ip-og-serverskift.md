@@ -1,6 +1,6 @@
-# IP- og serverskift – Pejlo 0.8.102
+# IP- og serverskift – Pejlo 0.8.103
 
-Opdateret 1. december 2026. Aktuel dokumenteret Traccar-vært er Ubuntu. Gamle Windows-opgaver og tidligere registrerede IP-adresser er [historik](arkiv/ip-og-serverskift-tidligere.md). De er ikke gældende driftskrav.
+Opdateret 2. december 2026. Aktuel dokumenteret Traccar-vært er Ubuntu. Gamle Windows-opgaver og tidligere registrerede IP-adresser er [historik](arkiv/ip-og-serverskift-tidligere.md). De er ikke gældende driftskrav.
 
 ## Ny offentlig IP, samme server og domæne
 
@@ -30,3 +30,5 @@ D1-profiler, rettigheder, hvileperioder, dagstal, betalingsopsætning, Firebase-
 Et serverskift må ikke skjules ved at slå Future-filter fra. Omtrentlig Google-placering og Pejlos Wi-Fi-hjemmevisning er forskellige funktioner; samme husmarkør beviser ikke, at alle serverdele virker.
 
 Se [teknisk drift](teknisk-drift.md) og [Start her](../START_HER.md) for aktuelle indstillinger og logkontrol.
+
+Version 0.8.103 ændrer hvilevurderingen i app/server; den ændrer ikke trackerens tidszone, firmware, IP eller kommandoer.
