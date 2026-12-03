@@ -1,4 +1,4 @@
-# IP- og serverskift – Pejlo 0.8.107
+# IP- og serverskift – Pejlo 0.8.109
 
 Opdateret 3. december 2026. Aktuel dokumenteret Traccar-vært er Ubuntu. Gamle Windows-opgaver og tidligere registrerede IP-adresser er [historik](arkiv/ip-og-serverskift-tidligere.md). De er ikke gældende driftskrav.
 
@@ -38,3 +38,7 @@ Version 0.8.103 ændrer hvilevurderingen i app/server; den ændrer ikke trackere
 0.8.105 tilføjer lokal visning af rutespor og GPS-ophold. Den bruger den eksisterende historik og ændrer ikke trackerkommandoer, rapporteringsinterval, hvile eller serveropsætning.
 
 0.8.107 tilføjer minimering af infopanelet i fuldskærm oven på 0.8.106. Opdateringsrytme og serverfunktioner er uændrede.
+
+0.8.108 retter visning af satellitdata og opladningsstatus. Der ændres ikke trackerkommandoer eller serveropsætning. Se OPDATERING-0.8.108.md.
+
+0.8.109 giver API og web adgang til statuslæserens eksplicitte opladningsflag med original måletid. Korte rapporter fornyer ikke alderen. Ingen nye trackerkommandoer.

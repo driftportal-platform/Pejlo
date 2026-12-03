@@ -22,7 +22,7 @@ export function profileStatuses(data,profile,now=Date.now()){
  const radioAge=radio?now-radio.at:null;
  const radioAgeLabel=radioAge===null?'':radioAge<60000?Math.floor(radioAge/1000)+' sek.':Math.floor(radioAge/60000)+' min.';
  if(offline)ignition.detail='Tracker offline; aktivitet ukendt.';
- else if(t?.charging===true&&fresh(t.receivedAt,now)||radio?.charging===true)ignition.detail='Trackeren oplader; aktivitet vurderes ikke.';
+ else if(t?.charging===true&&fresh(t.chargingMeasuredAt??t.receivedAt,now)||radio?.charging===true)ignition.detail='Trackeren oplader; aktivitet vurderes ikke.';
  else if(radio&&!radio.conflict&&radioAge>=0&&radioAge<3600000){
   ignition.state=radio.ignition?'on':'off';
   ignition.tone=radioAge<=300000?(radio.ignition?'good':'calm'):'stale';
@@ -35,11 +35,12 @@ export function profileStatuses(data,profile,now=Date.now()){
  mobile.detail=signals.mobile.value+' · '+signals.mobile.note;
  if(!offline&&signals.mobile.tone!=='unknown')mobile.tone=signals.mobile.tone==='poor'?'bad':'good';
  gps.detail=signals.satellite.value+' · '+gpsStatus(data,now).label;
+ if(signals.satellite.tone==='unknown')gps.detail+='. Der er ingen frisk måling af satellitantal. En gemt GPS-position bekræfter ikke satellitkontakt nu.';
  const shown=displayPosition(data,now,profile);if(shown?.approximate&&shown.locationSource!=='homeWifi')gps.detail+='. '+approximateText(shown);
  if(!offline&&fresh(t?.receivedAt,now)){
   const p=data.position;
   if(t?.satellites===0||t?.gpsClockAhead||data.gpsUncertain||data.gpsProvisional)gps.tone='bad';
-  else if(p&&fresh(p.timestamp,now)&&p.valid!==false&&!p.approximate&&!gpsStatus(data,now).waiting)gps.tone='good';
+  else if(signals.satellite.tone!=='unknown'&&Number.isInteger(t?.satellites)&&t.satellites>=4&&p&&fresh(p.timestamp,now)&&p.valid!==false&&!p.approximate&&!gpsStatus(data,now).waiting)gps.tone='good';
  }
  const w=homeWifiStatus(data,profile.homeWifi,now),strongest=w.points[0];
  const age=Number.isFinite(w.at)?now-w.at:null,dated=!offline&&!w.fresh&&strongest&&age>=0&&age<3600000;
@@ -51,7 +52,7 @@ export function profileStatuses(data,profile,now=Date.now()){
  else if(w.config.macs.length&&w.fresh)wifi.tone=strongest&&strongest.rssi>=-75?'good':'bad';
  if(!offline&&fresh(t?.batteryMeasuredAt??t?.receivedAt,now,900000)&&Number.isFinite(t?.battery)&&t.battery>=0&&t.battery<=100){battery.tone=t.battery>20?'good':'bad';battery.detail=t.battery+' %';battery.percent=t.battery;}
  else battery.detail='Batteristatus ukendt eller for gammel';
- if(!offline&&fresh(t?.receivedAt,now)&&typeof t?.charging==='boolean'){charging.tone=t.charging?'good':'bad';charging.detail=t.charging?'Oplader':'Oplader ikke';}
+ if(!offline&&fresh(t?.chargingMeasuredAt??t?.receivedAt,now)&&typeof t?.charging==='boolean'){charging.tone=t.charging?'good':'bad';charging.detail=t.charging?'Oplader':'Oplader ikke';}
  else charging.detail='Opladningsstatus ukendt eller for gammel';
  battery.charging=data.device.status==='online'&&charging.tone==='good';
  if(battery.charging)battery.tone='good';

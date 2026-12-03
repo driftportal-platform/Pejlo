@@ -554,3 +554,5 @@ body.map-fullscreen-active #toast{z-index:2100;bottom:auto;top:calc(18px + env(s
 .map-sheet-minimize:hover{background:#e8efe2}.map-sheet-minimize:focus-visible{outline:3px solid #8da862;outline-offset:1px}
 .map-fullscreen-sheet.is-minimized{width:auto;right:auto;max-width:calc(100% - 32px);max-height:none;padding:4px 10px;border-radius:18px;overflow:visible}
 .map-fullscreen-sheet.is-minimized .map-sheet-minimize{width:auto;min-width:118px;margin:0;font-size:13px;font-weight:600}
+
+#tracker-charging-status{margin:8px 0 0;font-weight:600}#tracker-charging-status[data-tone=charging]{color:#285f80}

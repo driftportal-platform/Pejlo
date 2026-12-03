@@ -135,5 +135,19 @@ class BridgeTest(unittest.TestCase):
             self.assertNotIn('Traceback', output.getvalue())
 
 
+
+
+class ChargingLogRegression(unittest.TestCase):
+    def test_december_3_charge_report_and_short_battery_report(self):
+        power = bytes.fromhex('7e02000053080608317309008100000000000c0002035efc7d01007f18a9007400010000261203190540300110310104e11400ee00020036c50280680db10036c50280680db1e4020064ec0e28bd89054392b628bd89055c47c1f00201a4f50101ec7e')
+        short = bytes.fromhex('7e02100007080608317309008564261203190923bd7e')
+        event = bridge.decode(power[1:-1], IDENTIFIER, 1000)
+        self.assertIs(event['charging'], True)
+        self.assertEqual(event['battery'], 100)
+        event = bridge.decode(short[1:-1], IDENTIFIER, 2000)
+        self.assertNotIn('charging', event)
+        self.assertEqual(event['battery'], 100)
+
+
 if __name__ == '__main__':
     unittest.main()

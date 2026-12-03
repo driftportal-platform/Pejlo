@@ -39,3 +39,17 @@ test('ignition activity wins over a fresh dvale badge; old On still prevents a r
  const off={...d,restSamples:[...d.restSamples,{timestamp:now,valid:false,radio:{at:now,ignition:false,charging:false}}]};
  assert.notEqual(profileState(off,profile,now).label,'Dvale','dvale before Off must not reappear');
 });
+
+test('sleep reports do not imply dvale when current charging status is missing or stale',()=>{
+ const sleep={...data,reportState:{lastSleepAt:now-500}};
+ for(const telemetry of [{receivedAt:now,charging:null},{receivedAt:now},{receivedAt:now-360000,charging:false}])assert.notEqual(profileState({...sleep,telemetry},profile,now).label,'Dvale');
+ assert.equal(profileState({...sleep,telemetry:{receivedAt:now,charging:true}},profile,now).label,'Oplader');
+ assert.equal(profileState({...sleep,telemetry:{receivedAt:now,charging:false}},profile,now).label,'Dvale');
+});
+
+test('signed charging age is independent of a fresh battery or sleep report',()=>{
+ const charging={...data,reportState:{lastSleepAt:now-1000},telemetry:{receivedAt:now,charging:true,chargingMeasuredAt:now-4*60000}};
+ assert.equal(profileState(charging,profile,now).label,'Oplader');
+ const stale={...charging,telemetry:{...charging.telemetry,chargingMeasuredAt:now-10*60000}};
+ assert.notEqual(profileState(stale,profile,now).label,'Oplader');assert.notEqual(profileState(stale,profile,now).label,'Dvale');
+});

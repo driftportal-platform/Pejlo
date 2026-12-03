@@ -45,7 +45,7 @@ export function petActivityStatus(data,profile,now=Date.now()){
  const attachment=cleanAttachment(profile.attachment,profile.trackerId,now);
  if(attachment?.state!=='worn')return unknown('Markér trackeren som påsat dyret under Indstillinger, og gem profilen.');
  const radio=indoorSignals([],data.restSamples||[],null,now),ignition=ignitionStatus(radio,now);
- const liveCharging=data.telemetry?.charging===true&&Number.isFinite(data.telemetry?.receivedAt)&&now-data.telemetry.receivedAt>=0&&now-data.telemetry.receivedAt<=QUIET_GAP;
+ const liveCharging=data.telemetry?.charging===true&&Number.isFinite(data.telemetry?.chargingMeasuredAt??data.telemetry?.receivedAt)&&now-(data.telemetry.chargingMeasuredAt??data.telemetry.receivedAt)>=0&&now-(data.telemetry.chargingMeasuredAt??data.telemetry.receivedAt)<=QUIET_GAP;
  if(liveCharging)return unknown('Trackeren oplader. Det tæller ikke som dyrets hvile.');
  const indoor=indoorRestEvidence(radio,profile,attachment.since,now,true);
  if(indoor.ready&&(indoor.basis==='wifi_indoor'||indoor.fallbackAllowed))return {state:'rest',label:'Mulig hvile',detail:'Estimeret indendørs ro: mindst 15 minutter med hjemmets Wi-Fi, manglende GPS og kendt batteridrift. IgnitionOn alene beviser ikke bevægelse her. Ikke målt søvn.',since:indoor.from,until:indoor.until,indoorContext:true};

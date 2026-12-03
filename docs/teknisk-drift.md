@@ -1,4 +1,4 @@
-# Teknisk drift – Pejlo 0.8.107
+# Teknisk drift – Pejlo 0.8.109
 
 Opdateret 3. december 2026. Beskriver kode og senest dokumenterede opsætning; aktive IP-adresser, secrets, fysisk firmware og udgivelse skal kontrolleres i driften. Ansvarlig: Stefan Brun Bjerg. [Tidligere driftsvejledning og privat registerskabelon](arkiv/teknisk-drift-til-0.8.62.md) er historik, ikke aktuelle tidszoneinstruktioner.
 
@@ -160,3 +160,21 @@ Tryk **Minimér info** øverst i infopanelet i kortets fuldskærmsvisning. Panel
 Minimering ændrer kun visningen. Trackeropdateringer og aktiv hvile fortsætter som før, og de samme knapper og oplysninger genbruges. Kortet bevarer sin visning og zoom; kompas og kortknapper får plads efter panelets nye størrelse. Tastatur og skærmlæser kan betjene den samme åbne/lukke-knap, og skjulte kontroller er ikke i tab-rækkefølgen.
 
 Bygger på **0.8.106**. Kortet fylder stadig hele visningsfladen bag panelet, og heatmap-teksten er fortsat fjernet fra kortet. Der er ingen ændringer i trackerkommandoer, hvilebetingelser, data eller serveropsætning.
+
+## Satellit- og opladningsstatus i 0.8.108
+
+GPS-ikonet bliver ikke længere grønt alene på grund af en nylig gemt GPS-position. Grønt kræver også et gyldigt, frisk satellitantal på mindst fire og en godkendt position. Mangler satellitantal i den seneste rapport, vises ikonet ukendt ligesom målekortet. Nul satellitter er stadig noget andet end ukendt. En gemt position på kortet slettes ikke, blot fordi en ny rapport mangler satellitantal.
+
+Trackeroplysninger viser nu opladningsstatus direkte i det øverste statusafsnit: Oplader, Oplader ikke eller Opladningsstatus ukendt. De første to kræver en eksplicit opladningsværdi i friske trackerdata. En nylig serverkontakt, høj batteriprocent eller dvalerapport beviser ikke, at opladningsstatus er kendt. Dvale vises ikke længere som hovedstatus, når opladningsstatus er ukendt eller for gammel; en frisk, bekræftet opladning har fortsat forrang.
+
+Dette er en visningsrettelse. Appen kan ikke udlede, at den fysiske lader er tilsluttet, hvis trackeren/serveren ikke har leveret opladningsflaget. Ved afvigelse kræves rå JT808-log omkring tilslutningen for at kontrollere signalet. Ingen ændring af trackerkommandoer, hvilebetingelser, GPS-filter eller rå data.
+
+## Opladning fra statuslæseren – 0.8.109
+
+Den rå rapport fra 3. december kl. 20.05.40 indeholder E4 02 00 64: tilsluttet ekstern strøm/opladning og rapporteret batteri 100 %. Feltet 31 01 04 angiver fire satellitter, og 30 01 10 er mobilsignal 16. De efterfølgende korte 0210-rapporter indeholder batteri og tidspunkt, men ingen ny opladningsværdi. Deres genbrugte GPS-fixTime er ikke en ny GPS-måling.
+
+Statuslæseren afkoder allerede E4 og sender opladningsflaget i signerede position-/forespørgselsrapporter. Feltet gemmes i Pejlos statustabel, men blev ikke tidligere sendt videre til webappen. API'et medtager nu seneste eksplicitte opladningsværdi og dens oprindelige modtagelsestid. Korte batterirapporter/heartbeats overskriver ikke denne tid. Både sand og falsk er gyldige værdier; en nyere eksplicit afkoblingsmelding får forrang. Konflikt mellem samtidige signerede værdier giver ukendt.
+
+Visning, batteriets opladningsanimation og aktivitetsstatus bruger chargingMeasuredAt for den signerede værdi i stedet for den seneste batterirapports tid. Frisk opladning har forrang over dvale og mulig hvile. En værdi ældre end fem minutter behandles ikke som aktuel opladning; den kan i op til en time vises som Sidst rapporteret med alder og afventer ny status. Kontakten gør den ikke frisk igen. En nyere eksplicit Traccar-værdi kan erstatte den; der tillades ti sekunders forskel for databasens modtagelsesforsinkelse. Andre felter, satellitter og GPS-tider opdateres ikke kunstigt.
+
+Rettelsen bruger den allerede installerede signerede statuslæser. Mangler læseren, eller sender den ingen opladningsfelter, forbliver status ukendt; appen gætter ikke ud fra batteriprocenten. Ingen ny databasetabel, trackerkommando eller ændring af rapporteringsinterval. Den fysiske lader kan ikke kontrolleres herfra, men den fremsendte pakke bekræfter ekstern strøm på måletidspunktet.

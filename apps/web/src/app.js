@@ -620,6 +620,12 @@ function updatePositionRequest(){
 
 
  const telemetry=d.telemetry;
+ const chargeAt=telemetry?.chargingMeasuredAt??telemetry?.receivedAt;
+ const chargeFresh=Number.isFinite(chargeAt)&&chargeAt<=Date.now()+10000&&Date.now()-chargeAt<=300000;
+ const chargeNote=$('#tracker-charging-status');
+ chargeNote.textContent=chargeFresh&&typeof telemetry?.charging==='boolean'?(telemetry.charging?'Oplader · rapporteret af trackeren':'Oplader ikke · rapporteret af trackeren'):'Opladningsstatus ukendt · afventer en måling fra trackeren';
+ if(typeof telemetry?.charging==='boolean'&&Number.isFinite(chargeAt)&&chargeAt<=Date.now()+10000)chargeNote.textContent=chargeFresh?chargeNote.textContent+' · målt '+ageText(chargeAt):'Sidst rapporteret: '+(telemetry.charging?'oplader':'oplader ikke')+' · målt '+ageText(chargeAt)+' · afventer ny opladningsstatus';
+ chargeNote.dataset.tone=chargeFresh&&telemetry?.charging===true?'charging':'unknown';
 
 
 
@@ -627,11 +633,11 @@ function updatePositionRequest(){
 
 
 
- if(telemetry?.charging===true)batteryInfo.push('Oplader');
+ if(telemetry?.charging===true)batteryInfo.push(chargeFresh?'Oplader':'Sidst rapporteret: oplader');
 
 
 
- if(telemetry?.charging===false)batteryInfo.push('Oplader ikke');
+ if(telemetry?.charging===false)batteryInfo.push(chargeFresh?'Oplader ikke':'Sidst rapporteret: oplader ikke');
 
 
 

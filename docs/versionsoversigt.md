@@ -1,11 +1,13 @@
 # Versionsoversigt og dokumentationsrutine
 
-Gældende kode: **0.8.107**. Dokumentationen er samlet 3. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
+Gældende kode: **0.8.109**. Dokumentationen er samlet 3. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
 
 ## Seneste ændringer
 
 | Version | Ændring | Note |
 | --- | --- | --- |
+| 0.8.109 | Signeret opladningsflag bevares gennem korte rapporter med original alder | [Detaljer](OPDATERING-0.8.109.md) |
+| 0.8.108 | Satellitikon kræver satellitdata; opladningsstatus vises tydeligt | [Detaljer](OPDATERING-0.8.108.md) |
 | 0.8.107 | Minimerbart infopanel i fuldskærm | [Detaljer](OPDATERING-0.8.107.md) |
 | 0.8.106 | Fuldskærmskort til kanten med flydende profilpanel og heatmap uden tekstbanner | Web |
 | 0.8.105 | Rutespor med tidsrum/farve og heatmap i oversigt og rutehistorik | [Detaljer](OPDATERING-0.8.105.md) |

@@ -9,12 +9,12 @@ export function profileState(data,profile,now=Date.now()){
  if(data?.source!=='traccar'||data.device?.identifier!==profile.trackerId)return state('Afventer','unknown','Afventer data fra den valgte tracker.');
  if(data.device.status==='offline')return state('Offline','offline','Trackeren er meldt offline. Seneste position kan stadig vises på kortet.');
  if(data.device.status!=='online')return state('Ukendt','unknown','Trackerens aktuelle forbindelse er ukendt.');
- if(fresh(data.telemetry?.receivedAt,now)&&data.telemetry?.charging===true)return state('Oplader','charging','Trackeren rapporterer opladning. Det tæller ikke som dyrets hvile.');
+ if(fresh(data.telemetry?.chargingMeasuredAt??data.telemetry?.receivedAt,now)&&data.telemetry?.charging===true)return state('Oplader','charging','Trackeren rapporterer opladning. Det tæller ikke som dyrets hvile.');
  const activity=petActivityStatus(data,profile,now);
  if(activity.state==='active')return state('Aktiv','active',activity.detail);
  const boundary=ignitionQuietBoundary(indoorSignals([],data.restSamples||[],null,now),profile.attachment?.since||0,now);
  const mode=reportStatus(data,now);
- if(mode.tone==='sleep'&&mode.sleepAt<=now&&boundary!==null&&mode.sleepAt>=boundary)return state('Dvale','sleep','Frisk dvalerapport fra trackeren. Det beviser ikke, at dyret sover. '+mode.note);
+ if(data.telemetry?.charging===false&&fresh(data.telemetry.chargingMeasuredAt??data.telemetry.receivedAt,now)&&mode.tone==='sleep'&&mode.sleepAt<=now&&boundary!==null&&mode.sleepAt>=boundary)return state('Dvale','sleep','Frisk dvalerapport fra trackeren. Det beviser ikke, at dyret sover. '+mode.note);
  if(activity.state==='moving')return state('Aktiv','active','I bevægelse. '+activity.detail);
  if(activity.state==='rest')return state('Mulig hvile','rest',activity.detail);
  const report=Math.max(data.reportState?.lastPositionReportAt||0,data.reportState?.lastQueryReportAt||0,data.reportState?.lastHeartbeatAt||0);

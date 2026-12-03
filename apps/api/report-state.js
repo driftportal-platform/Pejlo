@@ -51,5 +51,20 @@ export async function readReportState(env,identifier){
  const rows=await env.DB.prepare('SELECT kind,received_at,battery,charging FROM pejlo_report_state WHERE identifier=? AND source=?').bind(identifier,env.TRACCAR_SOURCE||'environment').all();
  const find=kind=>rows.results.find(r=>r.kind===kind)?.received_at??null;
  const sleep=rows.results.find(r=>r.kind==='sleep_report');
- return {lastSleepAt:sleep?.received_at??null,sleepBattery:sleep?.battery??null,lastPositionReportAt:find('position_report'),lastQueryReportAt:find('query_report'),lastHeartbeatAt:find('heartbeat')};
+ const chargeRows=rows.results.filter(r=>[0,1].includes(r.charging)&&Number.isSafeInteger(r.received_at)).sort((a,b)=>b.received_at-a.received_at);
+ const last=chargeRows[0],conflict=last&&chargeRows.some(r=>r.received_at===last.received_at&&r.charging!==last.charging);
+ const lastCharging=last&&!conflict?last.charging===1:null;
+ return {lastCharging,lastChargingAt:last?.received_at??null,lastSleepAt:sleep?.received_at??null,sleepBattery:sleep?.battery??null,lastPositionReportAt:find('position_report'),lastQueryReportAt:find('query_report'),lastHeartbeatAt:find('heartbeat')};
+}
+
+// Signed log reports carry an explicit E4 power flag. Short 0210/heartbeat
+// packets lack that flag and must not re-date the most recent explicit value.
+export function applyReportCharging(telemetry,report,now=Date.now()){
+ const rawAt=telemetry.chargingMeasuredAt??telemetry.receivedAt;
+ const base={...telemetry};
+ const at=report?.lastChargingAt;
+ if(typeof report?.lastCharging!=='boolean'||!Number.isFinite(at)||at>now+10000||now-at>3600000)return base;
+ // A later explicit Traccar reading wins; allow for its database receipt delay.
+ if(typeof telemetry.charging==='boolean'&&Number.isFinite(rawAt)&&rawAt>at+10000)return base;
+ return {...base,charging:report.lastCharging,chargingMeasuredAt:at,chargingSource:'signed_report'};
 }

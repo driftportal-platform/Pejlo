@@ -1,0 +1,15 @@
+Pejlo 0.8.109 - 3. december 2026
+
+Samlet ændringspakke over 0.8.107 eller 0.8.108. Satellitrettelsen fra 0.8.108 er med.
+Upload filerne til samme mapper i GitHub som normalt. Udgiv web og API sammen.
+Bevar MAPTILER_API_KEY og øvrige secrets, bindinger og cron.
+dist/src/config/maps.js er udeladt for at bevare kortnøglen.
+
+Genindlæs appen og kontrollér 0.8.109.
+Statuslæserens allerede signerede opladningsflag sendes nu videre til appen.
+Korte batterirapporter fornyer ikke flagets måletid.
+Tryk om nødvendigt på kortets opdateringsknap for en frisk rapport.
+Der skal ikke ændres trackerinterval eller serveropsætning.
+
+Build og 477 lokale apptests samt 13 statuslæsertests bestået.
+Se docs/OPDATERING-0.8.109.md.

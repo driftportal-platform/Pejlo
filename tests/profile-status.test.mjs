@@ -99,3 +99,18 @@ test('estimated indoor rest and raw ignitionOn do not show contradictory green p
  const s=map({...data,restSamples:samples,gpsUncertain:true,telemetry:{...data.telemetry,satellites:0}});
  assert.equal(s.sleep.tone,'good');assert.equal(s.ignition.tone,'unknown');assert.match(s.ignition.detail,/ikke som bevægelse/);
 });
+
+test('a retained fresh fix never makes the satellite icon green when the current satellite count is unknown',()=>{
+ for(const satellites of [null,undefined,-1,256]){
+  const s=map({...data,telemetry:{...data.telemetry,satellites}});assert.equal(s.gps.tone,'unknown',String(satellites));assert.match(s.gps.detail,/ingen frisk måling/);
+ }
+ assert.equal(map({...data,telemetry:{...data.telemetry,satellites:0}}).gps.tone,'bad');
+ assert.equal(map({...data,telemetry:{...data.telemetry,satellites:12}}).gps.tone,'good');
+});
+
+test('a short report cannot prolong charging animation beyond the power measurement age',()=>{
+ const charging={...data,telemetry:{...data.telemetry,receivedAt:now,charging:true,chargingMeasuredAt:now-4*60000}};
+ assert.equal(map(charging).battery.charging,true);
+ const stale={...charging,telemetry:{...charging.telemetry,chargingMeasuredAt:now-10*60000}};
+ assert.equal(map(stale).battery.charging,false);assert.equal(map(stale).charging.tone,'unknown');
+});
