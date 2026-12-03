@@ -19,7 +19,17 @@ export function createMapFullscreen({root=document,win=window,resized=()=>{},not
  const compass=createMapCompass({root:card,win,notice});compass.element.hidden=true;card.append(compass.element);
  let opened=false,focusBefore=null,scroll=0,restore=[],inert=[],frame=0;
  const stash=node=>{if(!node)return;const marker=doc.createComment('fullscreen return');node.before(marker);restore.push(()=>{marker.replaceWith(node);});};
- function fit(){if(!opened)return;const viewport=win.visualViewport;card.style.setProperty('--fullscreen-height',(viewport?.height||win.innerHeight)+'px');card.style.setProperty('--fullscreen-top',(viewport?.offsetTop||0)+'px');card.style.setProperty('--fullscreen-left',(viewport?.offsetLeft||0)+'px');card.style.setProperty('--fullscreen-width',(viewport?.width||win.innerWidth)+'px');card.style.setProperty('--fullscreen-sheet-height',Math.ceil(sheet.getBoundingClientRect().height)+'px');resized();}
+ function fit(){
+  if(!opened)return;
+  const viewport=win.visualViewport;
+  card.style.setProperty('--fullscreen-height',(viewport?.height||win.innerHeight)+'px');
+  card.style.setProperty('--fullscreen-top',(viewport?.offsetTop||0)+'px');
+  card.style.setProperty('--fullscreen-left',(viewport?.offsetLeft||0)+'px');
+  card.style.setProperty('--fullscreen-width',(viewport?.width||win.innerWidth)+'px');
+  const clearance=card.getBoundingClientRect().bottom-sheet.getBoundingClientRect().top;
+  card.style.setProperty('--fullscreen-sheet-clearance',Math.ceil(clearance)+'px');
+  resized();
+ }
  const schedule=()=>{if(!frame)frame=win.requestAnimationFrame(()=>{frame=0;fit();});};
  function open(){
   if(opened||page.hidden||card.classList.contains('tab-hidden')||bar.hidden||app.hidden)return;
@@ -35,7 +45,7 @@ export function createMapFullscreen({root=document,win=window,resized=()=>{},not
   for(const fn of restore.reverse())fn();restore=[];
   doc.body.classList.remove('map-fullscreen-active');card.classList.remove('is-fullscreen');for(const a of ['role','aria-modal','aria-label'])card.removeAttribute(a);
   sheet.hidden=true;exit.hidden=true;compass.element.hidden=true;button.hidden=false;button.setAttribute('aria-expanded','false');details.hidden=true;more.textContent='Flere oplysninger';more.setAttribute('aria-expanded','false');
-  for(const name of ['height','top','left','width','sheet-height'])card.style.removeProperty('--fullscreen-'+name);
+  for(const name of ['height','top','left','width','sheet-clearance'])card.style.removeProperty('--fullscreen-'+name);
   win.scrollTo({top:scroll,behavior:'instant'});if(focus)(focusBefore?.isConnected&&focusBefore.getClientRects().length?focusBefore:button).focus({preventScroll:true});resized();
  }
  button.addEventListener('click',open);exit.addEventListener('click',()=>close());

@@ -1,7 +1,7 @@
 {
   "name": "pejlo",
   "private": true,
-  "version": "0.8.105",
+  "version": "0.8.106",
   "type": "module",
   "engines": {
     "node": ">=20"

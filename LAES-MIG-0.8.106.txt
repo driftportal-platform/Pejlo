@@ -1,0 +1,12 @@
+Pejlo 0.8.106 – 3. december 2026
+
+Ændringspakke til 0.8.105.
+Udpak ZIP-filen, og upload filerne til de tilsvarende mapper i
+driftportal-platform/Pejlo. Behold den eksisterende MapTiler-nøgle.
+
+Åbn kortets fuldskærmsvisning. Kortet fylder hele Pejlos visningsflade,
+og profilpanelet ligger oven på kortet. Kortknapperne ligger fri af
+profilpanelet. På iPhone giver åbning fra hjemmeskærmen mest plads.
+
+Slå Vis heatmap til i kortmenuen. Farverne vises direkte på kortet.
+Forklaringen til heatmap findes i kortmenuen og i rutehistorikken.

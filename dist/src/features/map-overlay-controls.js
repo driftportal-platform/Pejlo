@@ -7,11 +7,10 @@ export function createMapOverlayControls({root=document,changed=()=>{}}={}){
  const options=()=>cleanOverlayOptions({trailMinutes:Number(period.value),trailColor:color.value});
  const update=()=>{try{localStorage.setItem(KEY,JSON.stringify(options()));}catch{}changed();};
  period.addEventListener('change',update);color.addEventListener('change',update);
- return {options,status(result,data,{showRoute,showHeatmap}){
-  status.hidden=!showRoute&&!showHeatmap;if(status.hidden){status.textContent='';return;}
+ return {options,status(result,data,{showRoute,showHeatmap=false}){
+  status.hidden=!showRoute||showHeatmap;if(status.hidden){status.textContent='';return;}
   const parts=[data.source==='demo'?'Eksempeldata':trailPeriodLabel(options().trailMinutes)];
   if(data.historyAvailable===false)parts.push('Historik kunne ikke hentes');
-  else if(showHeatmap)parts.push(result?.heat?.pairs?`GPS-ophold · ca. ${Math.round(result.heat.seconds/60)} min. · grøn → rød`:'Ingen sammenhængende GPS-ophold');
   else parts.push(result?.analysis?.points.length?result.analysis.points.length+' GPS-punkter':'Ingen GPS-punkter');
   if(data.historyTruncated)parts.push('Begrænset historik');
   const text=parts.join(' · ');if(status.textContent!==text)status.textContent=text;

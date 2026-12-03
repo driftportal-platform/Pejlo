@@ -39,11 +39,23 @@ test('map preferences validate stored values and work without storage access',()
  assert.deepEqual(loadOverlayOptions({getItem:()=>'{"trailMinutes":10,"trailColor":"#347bd1"}'}),{trailMinutes:10,trailColor:TRAIL_COLORS.blue});
  assert.deepEqual(loadOverlayOptions({getItem(){throw Error();}}),cleanOverlayOptions());
 });
-test('heatmap status distinguishes unavailable, empty, example and truncated history',()=>{
+test('heatmap hides the overview banner, and route-only mode restores its status',()=>{
  const field=()=>({value:'',listeners:{},addEventListener(k,v){this.listeners[k]=v;}}),period=field(),color=field(),status={textContent:'',hidden:true};
  const controls=createMapOverlayControls({root:{querySelector:s=>({'#trail-period':period,'#trail-color':color,'#map-overlay-status':status}[s])}});
- controls.status({heat:{pairs:2,seconds:120}},{source:'traccar'},{showHeatmap:true});assert.match(status.textContent,/2 min/);
- controls.status(null,{source:'traccar',historyAvailable:false},{showHeatmap:true});assert.match(status.textContent,/kunne ikke hentes/);
- controls.status({heat:{pairs:0}},{source:'demo',historyTruncated:true},{showHeatmap:true});assert.match(status.textContent,/Eksempeldata.*Ingen.*Begrænset/);
+ const data={source:'traccar'};
+ const result={analysis:{points:[point(-1),point(0)]},heat:{pairs:1,seconds:60}};
+ controls.status(result,data,{showRoute:true});
+ assert.equal(status.hidden,false);
+ assert.match(status.textContent,/2 GPS-punkter/);
+ for(const showRoute of [true,false]){
+  controls.status(result,data,{showRoute,showHeatmap:true});
+  assert.equal(status.hidden,true);
+  assert.equal(status.textContent,'');
+ }
+ controls.status(null,{...data,historyAvailable:false},{showRoute:true});
+ assert.equal(status.hidden,false);
+ assert.match(status.textContent,/kunne ikke hentes/);
+ controls.status(null,{source:'demo',historyTruncated:true},{showRoute:true});
+ assert.match(status.textContent,/Eksempeldata.*Ingen.*Begrænset/);
  controls.status(null,{},{});assert.equal(status.hidden,true);assert.equal(status.textContent,'');
 });

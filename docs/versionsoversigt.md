@@ -1,11 +1,12 @@
 # Versionsoversigt og dokumentationsrutine
 
-Gældende kode: **0.8.105**. Dokumentationen er samlet 3. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
+Gældende kode: **0.8.106**. Dokumentationen er samlet 3. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
 
 ## Seneste ændringer
 
 | Version | Ændring | Note |
 | --- | --- | --- |
+| 0.8.106 | Fuldskærmskort til kanten med flydende profilpanel og heatmap uden tekstbanner | Web |
 | 0.8.105 | Rutespor med tidsrum/farve og heatmap i oversigt og rutehistorik | [Detaljer](OPDATERING-0.8.105.md) |
 | 0.8.104 | Fuldskærmskort med profilpanel, flydende knapper og telefonkompas | [Detaljer](OPDATERING-0.8.104.md) |
 | 0.8.103 | Estimeret indendørs hvile med frisk hjemme-Wi-Fi uden GPS trods gentaget On | [Detaljer](OPDATERING-0.8.103.md) |
