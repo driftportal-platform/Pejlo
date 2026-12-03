@@ -9,15 +9,17 @@ export function createMapFullscreen({root=document,win=window,resized=()=>{},not
  button.innerHTML=svg('<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/>');card.append(button);
  const exit=doc.createElement('button');exit.type='button';exit.className='map-fullscreen-exit';exit.setAttribute('aria-label','Luk fuldskærm');exit.title='Luk fuldskærm';exit.innerHTML=svg('<path d="m6 6 12 12M18 6 6 18"/>');exit.hidden=true;card.append(exit);
  const sheet=doc.createElement('section');sheet.id='map-fullscreen-sheet';sheet.className='map-fullscreen-sheet';sheet.setAttribute('aria-label','Valgt profil og kortfunktioner');sheet.hidden=true;
+ const minimize=doc.createElement('button');minimize.type='button';minimize.className='map-sheet-minimize';minimize.setAttribute('aria-controls','map-fullscreen-content');minimize.setAttribute('aria-expanded','true');minimize.setAttribute('aria-label','Minimér infopanel');minimize.innerHTML='<span>Minimér info</span>'+svg('<path d="m6 9 6 6 6-6"/>');
+ const content=doc.createElement('div');content.id='map-fullscreen-content';content.className='map-fullscreen-content';
  const more=doc.createElement('button');more.type='button';more.className='map-sheet-toggle';more.textContent='Flere oplysninger';more.setAttribute('aria-expanded','false');more.setAttribute('aria-controls','map-fullscreen-details');
  const details=doc.createElement('div');details.id='map-fullscreen-details';details.className='map-fullscreen-details';details.hidden=true;
  const note=doc.createElement('p');note.className='hint';note.textContent='Tryk på et statusikon for detaljer. Skift profil ved at trykke på navnet.';details.append(note);
  for(const [id,label] of [['map-fence','Hjemmeområde'],['map-trips','Ture og historik']]){
   const b=doc.createElement('button');b.type='button';b.className='outline-button';b.textContent=label;b.addEventListener('click',()=>{close();root.querySelector('#'+id)?.click();});details.append(b);
  }
- sheet.append(more,details);card.append(sheet);
+ content.append(more,details);sheet.append(minimize,content);card.append(sheet);
  const compass=createMapCompass({root:card,win,notice});compass.element.hidden=true;card.append(compass.element);
- let opened=false,focusBefore=null,scroll=0,restore=[],inert=[],frame=0;
+ let opened=false,minimized=false,focusBefore=null,scroll=0,restore=[],inert=[],frame=0;
  const stash=node=>{if(!node)return;const marker=doc.createComment('fullscreen return');node.before(marker);restore.push(()=>{marker.replaceWith(node);});};
  function fit(){
   if(!opened)return;
@@ -34,20 +36,28 @@ export function createMapFullscreen({root=document,win=window,resized=()=>{},not
  function open(){
   if(opened||page.hidden||card.classList.contains('tab-hidden')||bar.hidden||app.hidden)return;
   opened=true;focusBefore=doc.activeElement;scroll=win.scrollY;
-  stash(bar);sheet.prepend(bar);if(quick){stash(quick);sheet.insertBefore(quick,more);}
+  setMinimized(false);stash(bar);content.prepend(bar);if(quick){stash(quick);content.insertBefore(quick,more);}
   // Inert siblings up to the body while retaining the real map and its handlers.
   for(let branch=card;branch&&branch!==doc.body;branch=branch.parentElement)for(const e of branch.parentElement?.children||[]){if(e!==branch&&e.tagName!=='DIALOG'&&!e.inert){inert.push(e);e.inert=true;}}
   doc.body.classList.add('map-fullscreen-active');card.classList.add('is-fullscreen');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','Kort i fuldskærm');
   sheet.hidden=false;exit.hidden=false;compass.element.hidden=false;button.hidden=true;button.setAttribute('aria-expanded','true');compass.start();fit();exit.focus({preventScroll:true});
  }
  function close({focus=true}={}){
-  if(!opened)return;opened=false;compass.stop();for(const e of inert)e.inert=false;inert=[];
+  if(!opened)return;opened=false;setMinimized(false);compass.stop();for(const e of inert)e.inert=false;inert=[];
   for(const fn of restore.reverse())fn();restore=[];
   doc.body.classList.remove('map-fullscreen-active');card.classList.remove('is-fullscreen');for(const a of ['role','aria-modal','aria-label'])card.removeAttribute(a);
   sheet.hidden=true;exit.hidden=true;compass.element.hidden=true;button.hidden=false;button.setAttribute('aria-expanded','false');details.hidden=true;more.textContent='Flere oplysninger';more.setAttribute('aria-expanded','false');
   for(const name of ['height','top','left','width','sheet-clearance'])card.style.removeProperty('--fullscreen-'+name);
   win.scrollTo({top:scroll,behavior:'instant'});if(focus)(focusBefore?.isConnected&&focusBefore.getClientRects().length?focusBefore:button).focus({preventScroll:true});resized();
  }
+ function setMinimized(value){
+  minimized=value;content.hidden=value;sheet.classList.toggle('is-minimized',value);
+  minimize.setAttribute('aria-expanded',String(!value));minimize.setAttribute('aria-label',value?'Vis infopanel':'Minimér infopanel');
+  minimize.innerHTML='<span>'+(value?'Vis info':'Minimér info')+'</span>'+svg(value?'<path d="m6 15 6-6 6 6"/>':'<path d="m6 9 6 6 6-6"/>');
+  if(value){details.hidden=true;more.textContent='Flere oplysninger';more.setAttribute('aria-expanded','false');sheet.scrollTop=0;}
+  schedule();
+ }
+ minimize.addEventListener('click',()=>{if(opened)setMinimized(!minimized);});
  button.addEventListener('click',open);exit.addEventListener('click',()=>close());
  more.addEventListener('click',()=>{details.hidden=!details.hidden;more.setAttribute('aria-expanded',String(!details.hidden));more.textContent=details.hidden?'Flere oplysninger':'Færre oplysninger';schedule();});
  function keydown(e){

@@ -545,3 +545,12 @@ body.map-fullscreen-active #toast{z-index:2100;bottom:auto;top:calc(18px + env(s
 .map-overlay-status{position:absolute;z-index:440;left:68px;right:68px;bottom:24px;margin:0;padding:7px 10px;background:#fffef3ed;border:1px solid #e1dfc5;border-radius:12px;color:#4f613e;font-size:11px;line-height:1.45;box-shadow:0 2px 12px #183e351a;pointer-events:none}.map-overlay-status[hidden]{display:none}
 #kort .is-fullscreen .map-overlay-status{left:calc(16px + env(safe-area-inset-left));right:calc(76px + env(safe-area-inset-right));bottom:auto;top:calc(76px + var(--status-area));max-width:230px;font-size:11px}
 #history-heatmap-status{padding:10px 12px;border:1px solid var(--line);background:#f4f7ed;border-radius:12px}
+
+/* Collapsible fullscreen profile panel; the original live controls stay mounted. */
+.map-fullscreen-content[hidden]{display:none}
+.map-fullscreen-sheet::before{display:none}
+.map-sheet-minimize{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:100%;margin:0 0 6px;padding:4px 8px;color:#516c5b;font-size:12px;border:0;border-radius:12px;background:transparent}
+.map-sheet-minimize svg{display:block;width:18px;height:18px;flex:none}
+.map-sheet-minimize:hover{background:#e8efe2}.map-sheet-minimize:focus-visible{outline:3px solid #8da862;outline-offset:1px}
+.map-fullscreen-sheet.is-minimized{width:auto;right:auto;max-width:calc(100% - 32px);max-height:none;padding:4px 10px;border-radius:18px;overflow:visible}
+.map-fullscreen-sheet.is-minimized .map-sheet-minimize{width:auto;min-width:118px;margin:0;font-size:13px;font-weight:600}

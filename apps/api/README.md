@@ -1,4 +1,4 @@
-# Pejlo API – 0.8.105
+# Pejlo API – 0.8.107
 
 Opdateret 3. december 2026. Cloudflare Worker ESM med D1-binding `DB`, native fetch, Web Crypto og den anvendte Web Push-afhængighed. Firebase bruges til tokenvalidering, ikke som det aktuelle profillager efter D1-overførsel. Denne oversigt erstatter den tidligere beskrivelse med kun ejeradgang, UTC-dag og uden deling/kommandoer.
 
@@ -62,3 +62,5 @@ Upload pakken over 0.8.102 som normalt, med web og API sammen. Bevar MapTiler-n�
 0.8.104 tilføjer fuldskærmskort og kompas i webappen. Den bruger de eksisterende positions- og hvilefunktioner og ændrer ikke trackerkommandoer, intervaller, Wi-Fi- eller hvilebetingelser.
 
 0.8.105 tilføjer lokal visning af rutespor og GPS-ophold. Den bruger den eksisterende historik og ændrer ikke trackerkommandoer, rapporteringsinterval, hvile eller serveropsætning.
+
+0.8.107 tilføjer minimering af infopanelet i fuldskærm oven på 0.8.106. Opdateringsrytme og serverfunktioner er uændrede.

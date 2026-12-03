@@ -1,10 +1,10 @@
-# Start her med Pejlo 0.8.105
+# Start her med Pejlo 0.8.107
 
 Opdateret 3. december 2026. Denne vejledning beskriver gældende kode. Gamle versionsnoter er historik, ikke en liste over alle trin, som skal udføres igen.
 
 ## Opdater en eksisterende installation
 
-1. Udpak den valgte ændringspakke, og læg filerne i roden af `driftportal-platform/Pejlo` med samme mapper. Kontrollér pakkens forudsatte grundversion. Pakken 0.8.105 forudsætter 0.8.103 og medtager også 0.8.104 og opdaterer web og API sammen.
+1. Udpak den valgte ændringspakke, og læg filerne i roden af `driftportal-platform/Pejlo` med samme mapper. Kontrollér pakkens forudsatte grundversion. Pakken 0.8.107 forudsætter 0.8.106 og opdaterer web og API sammen.
 2. Behold Worker `pejlo`, D1-binding `DB`, minut-cron, eksisterende runtime-variabler og secrets samt buildnøglen `MAPTILER_API_KEY`. Undlad at erstatte private konfigurationsfiler med tomme lokale byggeeksempler.
 3. Lad det eksisterende GitHub/Cloudflare-build udgive web og API sammen. Luk og åbn appen og kontrollér den viste version. En gammel åben fane kan stadig køre gammel kode.
 4. Kontroller kontakt og GPS-tider, korrekt profil, gemt hjemmepunkt og gemte Wi-Fi-adresser. Wi-Fi-hjemmeestimat kræver et bekræftet punkt på kortet, ikke en skrevet postadresse.
@@ -75,3 +75,11 @@ For ældre datoer: gå til **Ture → Rutehistorik**, hent dato eller periode, o
 Kortet tegnes lokalt med Canvas og den eksisterende Leaflet-installation. Ingen nye eksterne heatmap-tjenester eller trackerkommandoer bruges. Mens spor/heatmap er aktiveret, hentes dagens rute med den eksisterende ét-minutsrytme; skjulte faner fortsætter med at være sat på pause. Skift af farve og tidsrum bearbejder de allerede hentede punkter. Wi-Fi-hjemmevisning, hvile, geofence og rå historik ændres ikke.
 
 [Versionsnote 0.8.105](docs/OPDATERING-0.8.105.md).
+
+## Minimér infopanelet i fuldskærm – 0.8.107
+
+Tryk **Minimér info** øverst i infopanelet i kortets fuldskærmsvisning. Panelet bliver til en lille **Vis info**-bjælke nederst. Tryk på den for at få profil, statusikoner, Find og hvileknappen frem igen. Flere oplysninger lukkes ved minimering. Når fuldskærm åbnes på ny, starter panelet åbent.
+
+Minimering ændrer kun visningen. Trackeropdateringer og aktiv hvile fortsætter som før, og de samme knapper og oplysninger genbruges. Kortet bevarer sin visning og zoom; kompas og kortknapper får plads efter panelets nye størrelse. Tastatur og skærmlæser kan betjene den samme åbne/lukke-knap, og skjulte kontroller er ikke i tab-rækkefølgen.
+
+Bygger på **0.8.106**. Kortet fylder stadig hele visningsfladen bag panelet, og heatmap-teksten er fortsat fjernet fra kortet. Der er ingen ændringer i trackerkommandoer, hvilebetingelser, data eller serveropsætning.

@@ -1,0 +1,15 @@
+Pejlo 0.8.107 - 3. december 2026
+
+Ændringspakke over 0.8.106.
+Bevarer 0.8.106: kort over hele fladen og ingen heatmap-tekst på kortet.
+Udpak og upload filerne til samme mapper i GitHub som normalt.
+Bevar MAPTILER_API_KEY og øvrige secrets, bindinger og cron.
+dist/src/config/maps.js er udeladt for at bevare kortnøglen.
+
+Genindlæs appen efter udgivelse og kontrollér version 0.8.107.
+Åbn fuldskærm og tryk Minimér info øverst i infopanelet.
+Vis info åbner panelet igen. Hvile og trackeropdateringer fortsætter.
+Ved genåbning af fuldskærm starter panelet åbent.
+
+Build og 469 lokale tests bestået. Browserkontrol med lokale eksempeldata udført.
+Se docs/OPDATERING-0.8.107.md.
