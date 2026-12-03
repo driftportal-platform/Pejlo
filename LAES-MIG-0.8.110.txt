@@ -1,0 +1,11 @@
+Pejlo 0.8.110 - 3. december 2026
+
+Ændringspakke over 0.8.109. Upload filerne til samme mapper i GitHub som normalt.
+Bevar MAPTILER_API_KEY og øvrige secrets, bindinger og cron.
+dist/src/config/maps.js er udeladt for at bevare kortnøglen.
+Genindlæs appen og kontrollér 0.8.110.
+
+Åbn fuldskærm og minimér info. Kompasset ligger nu nederst til højre ved siden af Vis info.
+Zoomknapperne flyttes fri af kompasset. Udvidet panel bruger den eksisterende placering.
+Build og browserkontrol i fire skærmstørrelser bestået. Ingen ændring af trackerdata eller kompassensor.
+Se docs/OPDATERING-0.8.110.md.

@@ -1,4 +1,4 @@
-# Teknisk drift – Pejlo 0.8.109
+# Teknisk drift – Pejlo 0.8.110
 
 Opdateret 3. december 2026. Beskriver kode og senest dokumenterede opsætning; aktive IP-adresser, secrets, fysisk firmware og udgivelse skal kontrolleres i driften. Ansvarlig: Stefan Brun Bjerg. [Tidligere driftsvejledning og privat registerskabelon](arkiv/teknisk-drift-til-0.8.62.md) er historik, ikke aktuelle tidszoneinstruktioner.
 
@@ -178,3 +178,9 @@ Statuslæseren afkoder allerede E4 og sender opladningsflaget i signerede positi
 Visning, batteriets opladningsanimation og aktivitetsstatus bruger chargingMeasuredAt for den signerede værdi i stedet for den seneste batterirapports tid. Frisk opladning har forrang over dvale og mulig hvile. En værdi ældre end fem minutter behandles ikke som aktuel opladning; den kan i op til en time vises som Sidst rapporteret med alder og afventer ny status. Kontakten gør den ikke frisk igen. En nyere eksplicit Traccar-værdi kan erstatte den; der tillades ti sekunders forskel for databasens modtagelsesforsinkelse. Andre felter, satellitter og GPS-tider opdateres ikke kunstigt.
 
 Rettelsen bruger den allerede installerede signerede statuslæser. Mangler læseren, eller sender den ingen opladningsfelter, forbliver status ukendt; appen gætter ikke ud fra batteriprocenten. Ingen ny databasetabel, trackerkommando eller ændring af rapporteringsinterval. Den fysiske lader kan ikke kontrolleres herfra, men den fremsendte pakke bekræfter ekstern strøm på måletidspunktet.
+
+## Kompas i hjørnet – 0.8.110
+
+Når infopanelet er minimeret i fuldskærm, ligger kompasset nu nederst til højre ved siden af Vis info. Skiven fylder 82 px. Zoomknapperne ligger over kompasset i høj visning og ved siden af det på lave skærme, og kortkrediteringen ligger over infobjælken. Placeringen tager højde for telefonens sikre skærmkanter. Når panelet åbnes igen, bruges den eksisterende placering, så panelet ikke dækker kompasset. Kompasfunktionen og sensortilladelsen ændres ikke.
+
+Ændringspakke over 0.8.109. Upload som normalt og genindlæs appen. Bevar kortnøglen og eksisterende serveropsætning.

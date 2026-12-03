@@ -1,10 +1,10 @@
-# Start her med Pejlo 0.8.109
+# Start her med Pejlo 0.8.110
 
 Opdateret 3. december 2026. Denne vejledning beskriver gældende kode. Gamle versionsnoter er historik, ikke en liste over alle trin, som skal udføres igen.
 
 ## Opdater en eksisterende installation
 
-1. Udpak den valgte ændringspakke, og læg filerne i roden af `driftportal-platform/Pejlo` med samme mapper. Kontrollér pakkens forudsatte grundversion. Pakken 0.8.109 forudsætter 0.8.107 og medtager 0.8.108 og opdaterer web og API sammen.
+1. Udpak den valgte ændringspakke, og læg filerne i roden af `driftportal-platform/Pejlo` med samme mapper. Kontrollér pakkens forudsatte grundversion. Pakken 0.8.110 forudsætter 0.8.109 og opdaterer web og API sammen.
 2. Behold Worker `pejlo`, D1-binding `DB`, minut-cron, eksisterende runtime-variabler og secrets samt buildnøglen `MAPTILER_API_KEY`. Undlad at erstatte private konfigurationsfiler med tomme lokale byggeeksempler.
 3. Lad det eksisterende GitHub/Cloudflare-build udgive web og API sammen. Luk og åbn appen og kontrollér den viste version. En gammel åben fane kan stadig køre gammel kode.
 4. Kontroller kontakt og GPS-tider, korrekt profil, gemt hjemmepunkt og gemte Wi-Fi-adresser. Wi-Fi-hjemmeestimat kræver et bekræftet punkt på kortet, ikke en skrevet postadresse.
@@ -101,3 +101,9 @@ Statuslæseren afkoder allerede E4 og sender opladningsflaget i signerede positi
 Visning, batteriets opladningsanimation og aktivitetsstatus bruger chargingMeasuredAt for den signerede værdi i stedet for den seneste batterirapports tid. Frisk opladning har forrang over dvale og mulig hvile. En værdi ældre end fem minutter behandles ikke som aktuel opladning; den kan i op til en time vises som Sidst rapporteret med alder og afventer ny status. Kontakten gør den ikke frisk igen. En nyere eksplicit Traccar-værdi kan erstatte den; der tillades ti sekunders forskel for databasens modtagelsesforsinkelse. Andre felter, satellitter og GPS-tider opdateres ikke kunstigt.
 
 Rettelsen bruger den allerede installerede signerede statuslæser. Mangler læseren, eller sender den ingen opladningsfelter, forbliver status ukendt; appen gætter ikke ud fra batteriprocenten. Ingen ny databasetabel, trackerkommando eller ændring af rapporteringsinterval. Den fysiske lader kan ikke kontrolleres herfra, men den fremsendte pakke bekræfter ekstern strøm på måletidspunktet.
+
+## Kompas i hjørnet – 0.8.110
+
+Når infopanelet er minimeret i fuldskærm, ligger kompasset nu nederst til højre ved siden af Vis info. Skiven fylder 82 px. Zoomknapperne ligger over kompasset i høj visning og ved siden af det på lave skærme, og kortkrediteringen ligger over infobjælken. Placeringen tager højde for telefonens sikre skærmkanter. Når panelet åbnes igen, bruges den eksisterende placering, så panelet ikke dækker kompasset. Kompasfunktionen og sensortilladelsen ændres ikke.
+
+Ændringspakke over 0.8.109. Upload som normalt og genindlæs appen. Bevar kortnøglen og eksisterende serveropsætning.
