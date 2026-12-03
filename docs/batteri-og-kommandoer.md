@@ -1,6 +1,6 @@
-# Batteri, Find og trackerkommandoer – 0.8.103
+# Batteri, Find og trackerkommandoer – 0.8.105
 
-Opdateret 2. december 2026. Gælder den afprøvede Q8_H/JT808 med ID `080608317309`. Kommandoer er knyttet til enheden og må ikke kopieres uændret til andre ID'er. [Ældre målinger og kommandoeksempler](arkiv/batteri-og-kommandoer-til-0.8.58.md) er bevaret, men arkivets UTC-valg fra 24. november er ikke den senest dokumenterede rettelse.
+Opdateret 3. december 2026. Gælder den afprøvede Q8_H/JT808 med ID `080608317309`. Kommandoer er knyttet til enheden og må ikke kopieres uændret til andre ID'er. [Ældre målinger og kommandoeksempler](arkiv/batteri-og-kommandoer-til-0.8.58.md) er bevaret, men arkivets UTC-valg fra 24. november er ikke den senest dokumenterede rettelse.
 
 ## Intervalvalg
 
@@ -69,3 +69,7 @@ Perioden mærkes **Estimeret indendørs ro (Wi-Fi uden GPS)**. IgnitionOn alene 
 Godkendt GPS-bevægelse, opladning, afmontering, offline, manglende aktuelle data eller en frisk scanning uden passende hjemmenetværk afslutter det automatiske estimat. Når den særlige Wi-Fi-vurdering ikke er understøttet, gælder de almindelige ignitionOn/GPS-stopregler igen. Den eksisterende Wi-Fi + eksplicit Off-vej er bevaret med sin 60-minutters statusgrænse. Manuel hvile kan stadig startes under opladning og stoppes med **Stop hvile**. Ugeplanen kan også benytte det friske Wi-Fi-alternativ ved sit starttidspunkt, uden at vente 15 minutter; dens øvrige stopbetingelser gælder stadig.
 
 Upload pakken over 0.8.102 som normalt, med web og API sammen. Bevar MapTiler-nøglen og eksisterende serveropsætning. Se [versionsnoten](OPDATERING-0.8.103.md).
+
+0.8.104 tilføjer fuldskærmskort og kompas i webappen. Den bruger de eksisterende positions- og hvilefunktioner og ændrer ikke trackerkommandoer, intervaller, Wi-Fi- eller hvilebetingelser.
+
+0.8.105 tilføjer lokal visning af rutespor og GPS-ophold. Den bruger den eksisterende historik og ændrer ikke trackerkommandoer, rapporteringsinterval, hvile eller serveropsætning.

@@ -8,7 +8,7 @@ export function createMapViewport({root=document,win=window,resized=()=>{}}={}){
  const card=root.querySelector('#kort .map-card'),page=root.querySelector('#kort'),nav=root.querySelector('.sidebar');if(!card||!page)return null;
  let frame=0,last=null;
  function update(){
-  frame=0;if(!win.matchMedia('(max-width:700px)').matches||!card.getClientRects().length)return;
+  frame=0;if(card.classList.contains('is-fullscreen'))return;if(!win.matchMedia('(max-width:700px)').matches||!card.getClientRects().length)return;
   if(win.visualViewport?.scale&&Math.abs(win.visualViewport.scale-1)>.01)return;
   if(root.activeElement?.matches?.('input:not([type=checkbox]):not([type=range]),textarea,[contenteditable=true]'))return;
   const viewportHeight=win.visualViewport?.height||win.innerHeight,scrollY=win.scrollY||0;

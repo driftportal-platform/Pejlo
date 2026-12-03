@@ -11,7 +11,7 @@ test('overview follows changed fixes, respects manual pause and pauses while edi
  const controls=new Map();const $=id=>{if(!controls.has(id))controls.set(id,{checked:false,setAttribute(){}});return controls.get(id);};
  const moves=[];const map={profile(){},center:point=>moves.push(['center',point]),follow:point=>moves.push(['follow',point])};
  let point={lat:56,lon:8,timestamp:Date.now()};
- const context={$,overviewMap:map,overviewOptionsKey:null,selected:()=>({id:'loui',trackerId:'1234'}),data:()=>({position:point}),displayPosition,labelLayer(){},currentPage:'kort',polygonDraft:null,choosingHome:false};
+ const context={$,overviewOverlayControls:null,overviewMap:map,overviewOptionsKey:null,selected:()=>({id:'loui',trackerId:'1234'}),data:()=>({position:point}),displayPosition,labelLayer(){},currentPage:'kort',polygonDraft:null,choosingHome:false};
  runInNewContext(render+';this.renderMap=renderMap;',context);
  context.renderMap(map);assert.equal(moves.at(-1)[0],'center');
  point={...point,lat:56.001};context.renderMap(map);assert.equal(moves.at(-1)[0],'follow');assert.equal(moves.at(-1)[1].lat,56.001);

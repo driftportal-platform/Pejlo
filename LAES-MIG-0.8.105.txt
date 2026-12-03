@@ -1,0 +1,19 @@
+Pejlo 0.8.105 - 3. december 2026
+
+SAMLET ændringspakke over 0.8.103 eller 0.8.104.
+Fuldskærm og kompas fra 0.8.104 er med, så du kun skal uploade denne pakke.
+Udpak og upload filerne til samme mapper i GitHub som normalt.
+Bevar MAPTILER_API_KEY og øvrige secrets, bindinger og cron.
+dist/src/config/maps.js er udeladt, så den eksisterende kortnøgle bevares.
+Ingen nye databaseændringer eller trackerkommandoer.
+
+Luk og genåbn appen efter udgivelse, og kontrollér version 0.8.105.
+Kortmenu → Visning på kortet: slå rutespor og/eller heatmap til.
+Vælg 10 min., 30 min., 1 time, 3 timer eller I dag samt sporfarve.
+Ældre dage: Ture → Rutehistorik → hent datoer → Vis heatmap for den valgte periode.
+Heatmap viser anslåede GPS-ophold, ikke målt søvn. Rød er relativt længere tid.
+Wi-Fi-estimater og datamangler udfyldes ikke med opholdstid.
+
+Build og 469 lokale tests bestået. Browserkontrol af mobil, fuldskærm og historik udført med lokale eksempeldata.
+Kontrollér de rigtige trackerdata efter upload.
+Se docs/OPDATERING-0.8.105.md.

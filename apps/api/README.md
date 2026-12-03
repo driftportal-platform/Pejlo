@@ -1,6 +1,6 @@
-# Pejlo API – 0.8.103
+# Pejlo API – 0.8.105
 
-Opdateret 2. december 2026. Cloudflare Worker ESM med D1-binding `DB`, native fetch, Web Crypto og den anvendte Web Push-afhængighed. Firebase bruges til tokenvalidering, ikke som det aktuelle profillager efter D1-overførsel. Denne oversigt erstatter den tidligere beskrivelse med kun ejeradgang, UTC-dag og uden deling/kommandoer.
+Opdateret 3. december 2026. Cloudflare Worker ESM med D1-binding `DB`, native fetch, Web Crypto og den anvendte Web Push-afhængighed. Firebase bruges til tokenvalidering, ikke som det aktuelle profillager efter D1-overførsel. Denne oversigt erstatter den tidligere beskrivelse med kun ejeradgang, UTC-dag og uden deling/kommandoer.
 
 ## Adgang og hovedruter
 
@@ -58,3 +58,7 @@ Perioden mærkes **Estimeret indendørs ro (Wi-Fi uden GPS)**. IgnitionOn alene 
 Godkendt GPS-bevægelse, opladning, afmontering, offline, manglende aktuelle data eller en frisk scanning uden passende hjemmenetværk afslutter det automatiske estimat. Når den særlige Wi-Fi-vurdering ikke er understøttet, gælder de almindelige ignitionOn/GPS-stopregler igen. Den eksisterende Wi-Fi + eksplicit Off-vej er bevaret med sin 60-minutters statusgrænse. Manuel hvile kan stadig startes under opladning og stoppes med **Stop hvile**. Ugeplanen kan også benytte det friske Wi-Fi-alternativ ved sit starttidspunkt, uden at vente 15 minutter; dens øvrige stopbetingelser gælder stadig.
 
 Upload pakken over 0.8.102 som normalt, med web og API sammen. Bevar MapTiler-nøglen og eksisterende serveropsætning. Se [versionsnoten](../../docs/OPDATERING-0.8.103.md).
+
+0.8.104 tilføjer fuldskærmskort og kompas i webappen. Den bruger de eksisterende positions- og hvilefunktioner og ændrer ikke trackerkommandoer, intervaller, Wi-Fi- eller hvilebetingelser.
+
+0.8.105 tilføjer lokal visning af rutespor og GPS-ophold. Den bruger den eksisterende historik og ændrer ikke trackerkommandoer, rapporteringsinterval, hvile eller serveropsætning.

@@ -55,6 +55,8 @@ import {initSettingsTabs} from './features/settings-tabs.js';
 import {initPageTabs} from './features/page-tabs.js';
 import {createMapTools} from './features/map-tools.js';
 import {createMapViewport} from './features/map-viewport.js';
+import {createMapFullscreen} from './features/map-fullscreen.js';
+import {createMapOverlayControls} from './features/map-overlay-controls.js';
 
 
 
@@ -182,9 +184,9 @@ const state=emptyState();
 
 
 
-let mapTools=null;
+let mapTools=null,mapFullscreen=null;
 const settingsTabs=initSettingsTabs();collapseHints();
-const pageTabs=initPageTabs(document,{mapChanged:key=>{if(key!=='kort')mapTools?.close();requestAnimationFrame(()=>overviewMap?.invalidate());},tripsChanged:(key)=>{if(key!=='ruter')history.stop();else requestAnimationFrame(()=>history.resize());}});
+const pageTabs=initPageTabs(document,{mapChanged:key=>{if(key!=='kort'){mapFullscreen?.close({focus:false});mapTools?.close();}requestAnimationFrame(()=>overviewMap?.invalidate());},tripsChanged:(key)=>{if(key!=='ruter')history.stop();else requestAnimationFrame(()=>history.resize());}});
 
 
 
@@ -284,7 +286,7 @@ const trackerDetails=$('#tracker-details');
 
 
 
-const trackerClient=createTrackerClient({routeInterval:()=>$('#show-route').checked||currentPage==='ture'||currentPage==='indstillinger'?60000:300000});
+const trackerClient=createTrackerClient({routeInterval:()=>$('#show-route').checked||$('#show-heatmap').checked||currentPage==='ture'||currentPage==='indstillinger'?60000:300000});
 const batteryControls=createBatteryControls({root:$('#battery-controls'),selected,request:trackerRequest,notice:toast,canEdit:()=>!!trackerUser&&ownedTrackers.some(t=>t.identifier===selected()?.trackerId&&t.is_owner!==0)});
 
 const activity=createActivity({root:$('#activity'),selected,request:trackerRequest,notice:toast,scope:()=>sessionGeneration});
@@ -1035,11 +1037,12 @@ function options(select,items,value){select.replaceChildren();for(const [id,labe
 
 
 
+let overviewOverlayControls=null;
 let overviewFollowPoint=null,overviewFollowType=null,overviewEstimateVisible='';
 
 
 
-const overviewOptions=['show-route','show-home','show-distance-line','show-distance-rings'];
+const overviewOptions=['show-route','show-home','show-distance-line','show-distance-rings','show-heatmap'];
 
 
 
@@ -1079,11 +1082,11 @@ function renderMap(m){
 
 
 
-  const [showRoute,showHome,showDistanceLine,showRings]=overviewOptions.map(id=>$('#'+id).checked);
+  const [showRoute,showHome,showDistanceLine,showRings,showHeatmap]=overviewOptions.map(id=>$('#'+id).checked);
 
 
 
-  $('#fit-route').textContent=showRoute?'Skjul ruten':'Vis hele ruten';
+  $('#fit-route').textContent=showRoute?'Skjul rutespor':'Vis valgt rutespor';
 
 
 
@@ -1098,7 +1101,8 @@ function renderMap(m){
   labelLayer();
   const wifiLabel=$('#home-wifi-map-estimate');wifiLabel.hidden=true;wifiLabel.textContent='';
 
-  m.profile(p,{...current,position:point},{showRoute,showHome,showDistanceLine:showDistanceLine&&!point?.approximate,showRings});
+  const overlays=m.profile(p,{...current,position:point},{showRoute,showHome,showDistanceLine:showDistanceLine&&!point?.approximate,showRings,showHeatmap,...overviewOverlayControls?.options()});
+  overviewOverlayControls?.status(overlays,current,{showRoute,showHeatmap});
 
 
 
@@ -1163,7 +1167,7 @@ function showPage(name){
 
 
   currentPage=name;
-  if(name!=='kort')mapTools?.close();
+  if(name!=='kort'){mapFullscreen?.close({focus:false});mapTools?.close();}
   pageTabs?.sync();
 
 
@@ -1787,7 +1791,7 @@ $('#fit-route').onclick=async()=>{
    try{await trackerClient.refreshRoute();}finally{button.disabled=false;}
    if(profileId!==selected()?.id||currentPage!=='kort')return;
   }
-  if(!data()||!overviewMap?.fitRoute(data().route))return toast('Der er ingen rute at vise endnu.');
+  if(!data()||!overviewMap?.fitRoute(data().route,overviewOverlayControls?.options()))return toast('Der er ingen GPS-punkter i det valgte tidsrum.');
 
 
 
@@ -1815,7 +1819,7 @@ $('#wifi-setup-open').onclick=()=>{trackerDetails.close();go('indstillinger','pr
 
 for(const id of overviewOptions)$('#'+id).onchange=()=>{
  renderMap(overviewMap);
- if(id==='show-route'&&$('#show-route').checked&&isLinked())trackerClient.refreshRoute();
+ if(['show-route','show-heatmap'].includes(id)&&$('#'+id).checked&&isLinked())trackerClient.refreshRoute();
 };
 
 
@@ -2915,7 +2919,9 @@ $('#map-fence').onclick=()=>fenceEditor.open();$('#map-trips').onclick=()=>go('t
 
 
 mapTools=createMapTools(document,{section:key=>pageTabs?.map.select(key)});
+overviewOverlayControls=createMapOverlayControls({changed:()=>renderMap(overviewMap)});
 createMapViewport({resized:()=>overviewMap?.resize()});
+mapFullscreen=createMapFullscreen({resized:()=>overviewMap?.resize(),notice:toast});
 initPageScroll();
 createMobileNavigation();
 
