@@ -292,7 +292,7 @@ const batteryControls=createBatteryControls({root:$('#battery-controls'),selecte
 const activity=createActivity({root:$('#activity'),selected,request:trackerRequest,notice:toast,scope:()=>sessionGeneration});
 const restSession=createRestSession({root:$('#manual-rest'),selected:()=>trackerUser?selected():null,request:trackerRequest,data:()=>data(),notice:toast,scope:()=>sessionGeneration});
 
-const serverStatus=createServerStatus({element:$('#server-status'),request:()=>trackerRequest('health')});
+const serverStatus=createServerStatus({element:$('#server-status'),serverAddress:$('#active-server-url'),serverNote:$('#active-server-note'),request:()=>trackerRequest('health')});
 
 
 
@@ -1259,7 +1259,7 @@ function refresh(){
 
 
 
-  if(pendingTracker){const found=state.profiles.find(p=>p.trackerId===pendingTracker);if(found){state.activeId=found.id;pendingTracker=null;if(pendingPause){currentPage='indstillinger';settingsTabs?.select('beskeder');$('#pause-action').hidden=false;pendingPause=false;}if(window.location.search)window.history.replaceState(null,'',window.location.pathname+window.location.hash);}}
+  if(pendingTracker){const found=state.profiles.find(p=>p.trackerId===pendingTracker);if(found){state.activeId=found.id;pendingTracker=null;if(pendingPause){currentPage='indstillinger';settingsTabs?.select('beskeder');$('#pause-action').hidden=false;$('#message-pause-settings').open=true;pendingPause=false;}if(window.location.search)window.history.replaceState(null,'',window.location.pathname+window.location.hash);}}
 
 
 
@@ -1819,7 +1819,7 @@ $('#fit-route').onclick=async()=>{
 
 $('#find').onclick=()=>go('soeg');
 
-$('#wifi-setup-open').onclick=()=>{trackerDetails.close();go('indstillinger','profil');$('#wifi-setup').scrollIntoView({behavior:'smooth',block:'start'});};
+$('#wifi-setup-open').onclick=()=>{trackerDetails.close();go('indstillinger','profil');$('#profile-wifi-settings').open=true;$('#wifi-setup').scrollIntoView({behavior:'smooth',block:'start'});};
 
 
 
@@ -1958,7 +1958,7 @@ $('#edit-geofence').onclick=()=>{go('indstillinger','omraade');$('#home-form').s
 
 
 
-$('#use-location').onclick=()=>{if(!navigator.geolocation)return toast('Placering er ikke tilgængelig.');navigator.geolocation.getCurrentPosition(p=>{settingsDirty=true;$('#lat').value=p.coords.latitude.toFixed(6);$('#lon').value=p.coords.longitude.toFixed(6);toast('Kontrollér koordinaterne, og tryk Gem fast udgangspunkt.');},()=>toast('Placering kunne ikke hentes. Kontrollér browserens tilladelse.'),{enableHighAccuracy:true,timeout:15000,maximumAge:10000});};
+$('#use-location').onclick=()=>{if(!navigator.geolocation)return toast('Placering er ikke tilgængelig.');navigator.geolocation.getCurrentPosition(p=>{settingsDirty=true;$('#area-coordinate-settings').open=true;$('#lat').value=p.coords.latitude.toFixed(6);$('#lon').value=p.coords.longitude.toFixed(6);toast('Kontrollér koordinaterne, og tryk Gem fast udgangspunkt.');},()=>toast('Placering kunne ikke hentes. Kontrollér browserens tilladelse.'),{enableHighAccuracy:true,timeout:15000,maximumAge:10000});};
 
 
 
@@ -2320,7 +2320,7 @@ $('#saved-fences').onchange=async e=>{const p=selected(),f=p.fencePresets.find(f
 
 
 
-$('#new-fence').onclick=async()=>{const p=selected();if(p.fencePresets.length>=20)return toast('Der er plads til 20 områder per profil.');const next={...structuredClone(p),activeFenceId:null,home:{lat:p.home.lat,lon:p.home.lon,radius:p.home.radius,buffer:p.home.buffer??5,shape:'circle'},geofenceEnabled:false,homeConfirmed:false};if(await commitAreaChange(next)){$('#fence-name').focus();toast('Navngiv og tegn det nye område, og tryk Gem hjemmeområde. Overvågningen er sat på pause.');}};
+$('#new-fence').onclick=async()=>{const p=selected();if(p.fencePresets.length>=20)return toast('Der er plads til 20 områder per profil.');const next={...structuredClone(p),activeFenceId:null,home:{lat:p.home.lat,lon:p.home.lon,radius:p.home.radius,buffer:p.home.buffer??5,shape:'circle'},geofenceEnabled:false,homeConfirmed:false};if(await commitAreaChange(next)){$('#area-selection-settings').open=true;$('#fence-name').focus();toast('Navngiv og tegn det nye område, og tryk Gem hjemmeområde. Overvågningen er sat på pause.');}};
 
 
 
@@ -2888,7 +2888,7 @@ function presentPairing(){
 
 
 
- if(!pendingPairing)return;settingsTabs?.select('tracker');pairingPresented=true;$('#claim-id').value=pendingPairing.identifier;$('#claim-code').value=pendingPairing.code;$('#pairing-status').textContent='Parringslinket er læst. Kontrollér tracker-ID, vælg en tom profil, og tryk Tilføj tracker til denne profil.';
+ if(!pendingPairing)return;settingsTabs?.select('tracker');$('#tracker-pairing').open=true;pairingPresented=true;$('#claim-id').value=pendingPairing.identifier;$('#claim-code').value=pendingPairing.code;$('#pairing-status').textContent='Parringslinket er læst. Kontrollér tracker-ID, vælg en tom profil, og tryk Tilføj tracker til denne profil.';
 
 
 

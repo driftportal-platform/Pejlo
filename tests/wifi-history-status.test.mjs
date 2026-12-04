@@ -35,3 +35,13 @@ test('logout ignores late health results and hidden pages do not request a check
  let resolve,calls=0;const s=setup(()=>{calls++;return new Promise(r=>resolve=r);});s.client.start();s.client.stop();resolve({online:true});await tick();assert.equal(s.element.dataset.state,'checking');
  s.doc.hidden=true;s.client.start();assert.equal(calls,1);s.doc.hidden=false;s.handlers.visibilitychange();assert.equal(calls,2);resolve({online:true});await tick();assert.equal(s.element.dataset.state,'online');s.client.stop();
 });
+
+
+test('server address remains available offline and clears on logout; late replies cannot restore it',async()=>{
+ const element={dataset:{}},serverAddress={},serverNote={},doc={hidden:false,addEventListener(){},removeEventListener(){}};
+ let reply={online:false,server:{url:'https://pejlo.duckdns.org',source:'admin'}},resolve;
+ const client=createServerStatus({element,serverAddress,serverNote,doc,request:()=>reply?Promise.resolve(reply):new Promise(r=>resolve=r),setTimer:()=>0,clearTimer(){}});
+ client.start();await tick();assert.equal(serverAddress.textContent,reply.server.url);assert.match(serverNote.textContent,/administrator/);assert.match(serverNote.textContent,/ikke kontaktes/);
+ reply=null;client.start();client.stop();resolve({online:true,server:{url:'https://old.example',source:'environment'}});await tick();
+ assert.equal(serverAddress.textContent,'Henter serveradresse…');assert.equal(serverNote.textContent,'Kontrollerer forbindelsen.');
+});

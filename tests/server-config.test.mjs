@@ -105,3 +105,28 @@ test('background monitoring uses the active encrypted server selection',async()=
  await runNotifications(env,fn);
  assert.ok(calls.length);assert.equal(sql.prepare('SELECT errors FROM pejlo_runs').get().errors,0);
 });
+
+
+
+test('health identifies the effective server after an admin override without exposing credentials',async()=>{
+ const {env,input,fetcher}=setup();
+ await serverConfigAPI(env,{...input,action:'activate'},fetcher);
+ for(const reachable of [true,false]){
+  const fn=async(url,options)=>{
+   if(url.includes('accounts:lookup'))return Response.json({users:[{localId:'owner',emailVerified:true}]});
+   assert.equal(url,input.url+'/api/server');assert.equal(options.headers.Authorization,'Bearer '+input.token);
+   if(!reachable)throw Error('private upstream failure');
+   return Response.json({version:'6.17.0',secret:'must not leak'});
+  };
+  const r=await handleAPI(new Request('https://app.example/api/health',{headers:{Authorization:'Bearer firebase'}}),env,fn);
+  assert.equal(r.status,200);const body=await r.json();assert.equal(body.online,reachable);
+  assert.deepEqual(body.server,{url:input.url,source:'admin'});
+  assert.equal(JSON.stringify(body).includes(input.token),false);assert.equal(JSON.stringify(body).includes('must not leak'),false);
+ }
+});
+test('health reports environment selection when no admin server is saved',async()=>{
+ const {env}=setup();env.TRACCAR_URL='https://demo3.traccar.org';
+ const fn=async url=>url.includes('accounts:lookup')?Response.json({users:[{localId:'owner',emailVerified:true}]}):Response.json({version:'6.17.0'});
+ const r=await handleAPI(new Request('https://app.example/api/health',{headers:{Authorization:'Bearer firebase'}}),env,fn);
+ assert.deepEqual((await r.json()).server,{url:env.TRACCAR_URL,source:'environment'});
+});

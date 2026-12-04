@@ -1,6 +1,6 @@
-# Pejlo 0.8.112
+# Pejlo 0.8.113
 
-PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **3. december 2026** til kodeversion **0.8.112**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
+PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **4. december 2026** til kodeversion **0.8.113**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
 
 ## Databaseoptimering – 0.8.111
 
@@ -151,3 +151,7 @@ Rettelsen bruger den allerede installerede signerede statuslæser. Mangler læse
 Når infopanelet er minimeret i fuldskærm, ligger kompasset nu nederst til højre ved siden af Vis info. Skiven fylder 82 px. Zoomknapperne ligger over kompasset i høj visning og ved siden af det på lave skærme, og kortkrediteringen ligger over infobjælken. Placeringen tager højde for telefonens sikre skærmkanter. Når panelet åbnes igen, bruges den eksisterende placering, så panelet ikke dækker kompasset. Kompasfunktionen og sensortilladelsen ændres ikke.
 
 Ændringspakke over 0.8.109. Upload som normalt og genindlæs appen. Bevar kortnøglen og eksisterende serveropsætning.
+
+## Foldbare indstillinger og aktiv server – 0.8.113
+
+Profil, Område, Beskeder og Tracker er opdelt i foldbare menuer. Under Tracker vises den effektive Traccar-server og opsætningskilden. Kort i fuldskærm starter med info minimeret. [Opdatering og kontrol](docs/OPDATERING-0.8.113.md).

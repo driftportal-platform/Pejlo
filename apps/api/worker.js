@@ -454,9 +454,10 @@ export async function handleAPI(request,env,fetcher=fetch){
 
   if(path==='/api/health'){
 
-   try{const response=await traccarFetch('/api/server');const result=response.ok?await response.json():null;return json({online:!!result&&typeof result==='object'&&!Array.isArray(result),checkedAt:Date.now()});}
+   const server={url:base,source:env.TRACCAR_SOURCE?'admin':'environment'};
+   try{const response=await traccarFetch('/api/server');const result=response.ok?await response.json():null;return json({online:!!result&&typeof result==='object'&&!Array.isArray(result),checkedAt:Date.now(),server});}
 
-   catch{return json({online:false,checkedAt:Date.now()});}
+   catch{return json({online:false,checkedAt:Date.now(),server});}
 
   }
 

@@ -36,7 +36,7 @@ export function createMapFullscreen({root=document,win=window,resized=()=>{},not
  function open(){
   if(opened||page.hidden||card.classList.contains('tab-hidden')||bar.hidden||app.hidden)return;
   opened=true;focusBefore=doc.activeElement;scroll=win.scrollY;
-  setMinimized(false);stash(bar);content.prepend(bar);if(quick){stash(quick);content.insertBefore(quick,more);}
+  setMinimized(true);stash(bar);content.prepend(bar);if(quick){stash(quick);content.insertBefore(quick,more);}
   // Inert siblings up to the body while retaining the real map and its handlers.
   for(let branch=card;branch&&branch!==doc.body;branch=branch.parentElement)for(const e of branch.parentElement?.children||[]){if(e!==branch&&e.tagName!=='DIALOG'&&!e.inert){inert.push(e);e.inert=true;}}
   doc.body.classList.add('map-fullscreen-active');card.classList.add('is-fullscreen');card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','Kort i fuldskærm');

@@ -1,0 +1,15 @@
+Pejlo 0.8.113 – kontrol 4. december 2026
+
+Forudsætter version 0.8.112. Upload til samme mapper i projektets rod.
+Web og API skal udgives sammen. Behold Cloudflare-opsætningen.
+
+Validering:
+- Samlet testpakke: 491 tests bestået, 0 fejl.
+- Windows Python-tidszonetest kørt med eksisterende tzdata-pakke fra testmiljøet; ingen ændring af projektets Python-kode.
+- HTML: korrekt nesting og ingen duplikerede ID'er.
+- Edge: Profil, Område, Beskeder og Tracker ved 320, 390 og 844 pixels, både åbne og lukkede menuer; ingen vandret overflow.
+- Klik på menuer åbner og lukker dem.
+- Fuldskærmskort: minimeret info ved første åbning og genåbning; Vis info fungerer; profilbjælken gendannes ved lukning.
+- Server: effektiv administratoropsætning har forrang, miljøopsætning anvendes som fallback; ingen legitimationsoplysninger i svar. Offline samt logout og forsinkede svar afprøvet.
+
+Mobilkontrollen brugte lokale visningseksempler. Live-server, Cloudflare-udgivelse og fysisk tracker er ikke ændret eller afprøvet i denne kontrol.
