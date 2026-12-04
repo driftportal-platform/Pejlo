@@ -1,11 +1,12 @@
 # Versionsoversigt og dokumentationsrutine
 
-Gældende kode: **0.8.111**. Dokumentationen er samlet 3. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
+Gældende kode: **0.8.112**. Dokumentationen er samlet 3. december 2026. Lokale tests, en leveret ZIP, GitHub-upload, Cloudflare-udgivelse og fysisk afprøvning er forskellige hændelser.
 
 ## Seneste ændringer
 
 | Version | Ændring | Note |
 | --- | --- | --- |
+| 0.8.112 | Valgfri daglig UTC-kommando til den afprøvede Q8_H, online og uden kø | [Detaljer](OPDATERING-0.8.112.md) |
 | 0.8.111 | Indekser til D1-oprydning og hvilehistorik reducerer unødige gennemlæsninger | [Detaljer](OPDATERING-0.8.111.md) |
 | 0.8.110 | Kompas nederst til højre ved minimeret infopanel | [Detaljer](OPDATERING-0.8.110.md) |
 | 0.8.109 | Signeret opladningsflag bevares gennem korte rapporter med original alder | [Detaljer](OPDATERING-0.8.109.md) |

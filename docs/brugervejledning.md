@@ -1,6 +1,6 @@
-# Pejlo brugervejledning – 0.8.111
+# Pejlo brugervejledning – 0.8.112
 
-Opdateret 3. december 2026. Skærmbilleder og gamle versionsnoter kan vise tidligere menuer. Denne vejledning beskriver kodeversion 0.8.111; kontrollér versionen i den app, du har åbnet.
+Opdateret 3. december 2026. Skærmbilleder og gamle versionsnoter kan vise tidligere menuer. Denne vejledning beskriver kodeversion 0.8.112; kontrollér versionen i den app, du har åbnet.
 
 ## Konto og profil
 
@@ -195,3 +195,7 @@ Rettelsen bruger den allerede installerede signerede statuslæser. Mangler læse
 Når infopanelet er minimeret i fuldskærm, ligger kompasset nu nederst til højre ved siden af Vis info. Skiven fylder 82 px. Zoomknapperne ligger over kompasset i høj visning og ved siden af det på lave skærme, og kortkrediteringen ligger over infobjælken. Placeringen tager højde for telefonens sikre skærmkanter. Når panelet åbnes igen, bruges den eksisterende placering, så panelet ikke dækker kompasset. Kompasfunktionen og sensortilladelsen ændres ikke.
 
 Ændringspakke over 0.8.109. Upload som normalt og genindlæs appen. Bevar kortnøglen og eksisterende serveropsætning.
+
+## Daglig UTC-kommando – 0.8.112
+
+Den afprøvede F142=00-kommando kan sendes automatisk til Loui én gang dagligt via eksisterende minut-cron, tidligst kl. 04 dansk tid og med mindst 24 timer mellem automatiske forsøg. Funktionen aktiveres særskilt med Cloudflare-variablen `PEJLO_UTC_DEVICES=080608317309`; den kræver online tracker og UTC i Traccar. Afsendelse registreres, men er ikke det samme som en bekræftet hardwareændring. Se [opsætning og kontrol](OPDATERING-0.8.112.md).

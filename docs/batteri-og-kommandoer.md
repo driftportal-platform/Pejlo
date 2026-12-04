@@ -50,7 +50,7 @@ Appens intervalændringer har egen kommandolog. Manuelle SMS-/Traccar-kommandoer
 
 ## Tid og fejlsøgning
 
-Den 25. november blev enhedens `Asia/Shanghai` brugt efter rå UTC+8-tider og Future-filtrering. Den 30. novembers log har samme rå tidsforskel til dansk vintertid. Den 1. december ændrede det observerede tidsmønster sig til rå UTC. Efter valg af UTC og ny forbindelse var fixTime 4–9 sekunder fra modtagelse. UTC er det aktuelle afprøvede valg. Sammenlign altid pakkens tid, afkodet fixTime og serverTime ved nye fejl; dekoderens tidszone kan være gemt på den aktive forbindelse. Deaktivér ikke tidsfilteret for at skjule fejl.
+Den 25. november blev enhedens `Asia/Shanghai` brugt efter rå UTC+8-tider og Future-filtrering. Den 30. novembers log har samme rå tidsforskel til dansk vintertid. Den 1. december ændrede det observerede tidsmønster sig til rå UTC. Efter valg af UTC og ny forbindelse var fixTime 4–9 sekunder fra modtagelse. UTC var det afprøvede valg efter rettelsen 1. december. Den 4. december viste nye råpakker igen UTC+8 og Future-afvisning med UTC, også efter genstart. Kl. 08.01 blev trackerens egen F142 ændret fra 08 til 00, verificeret ved kvittering, ny konfigurationsaflæsning og korrekte positionstider. UTC i Traccar blev bevaret. Appen blev bekræftet fungerende kl. 08.04. Årsagen til det tidligere skift er uafklaret; indstillingen er endnu ikke afprøvet efter fysisk genstart/opladning. Se [tidszonegennemgangen](TIDSZONE-GENNEMGANG-2026-12-04.md). Sammenlign altid pakkens tid, afkodet fixTime og serverTime ved nye fejl; dekoderens tidszone kan være gemt på den aktive forbindelse. Deaktivér ikke tidsfilteret for at skjule fejl.
 
 En almindelig positionsforespørgsel kan give et svar med gamle koordinater, nul satellitter og nye Wi-Fi-oplysninger. Det er ikke i sig selv en ny GPS-position. Se [logkontrol og Wi-Fi-script](teknisk-drift.md#fejlsøgning-tracker-server-og-telefon).
 
@@ -79,3 +79,7 @@ Upload pakken over 0.8.102 som normalt, med web og API sammen. Bevar MapTiler-n�
 0.8.108 retter visning af satellitdata og opladningsstatus. Der ændres ikke trackerkommandoer eller serveropsætning. Se OPDATERING-0.8.108.md.
 
 0.8.109 giver API og web adgang til statuslæserens eksplicitte opladningsflag med original måletid. Korte rapporter fornyer ikke alderen. Ingen nye trackerkommandoer.
+
+## Daglig UTC-kommando – 0.8.112
+
+Den afprøvede F142=00-kommando kan sendes automatisk til Loui én gang dagligt via eksisterende minut-cron, tidligst kl. 04 dansk tid og med mindst 24 timer mellem automatiske forsøg. Funktionen aktiveres særskilt med Cloudflare-variablen `PEJLO_UTC_DEVICES=080608317309`; den kræver online tracker og UTC i Traccar. Afsendelse registreres, men er ikke det samme som en bekræftet hardwareændring. Se [opsætning og kontrol](OPDATERING-0.8.112.md).

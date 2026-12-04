@@ -1,0 +1,13 @@
+Pejlo 0.8.112 - daglig UTC-kommando
+
+Pakke over 0.8.111. Upload med samme mapper til GitHub som normalt. Udgiv web og API sammen via det eksisterende build. Bevar kortnoegle, D1-binding, tokens og minut-cron.
+
+AKTIVERING: Cloudflare Worker pejlo > Settings > Variables and Secrets > almindelig tekstvariabel:
+PEJLO_UTC_DEVICES = 080608317309
+Gem/udgiv aendringen.
+
+Behold UTC i Traccar. Kommandoen kan sendes tidligst kl. 04 dansk tid, naar trackeren er online. Mindst 24 timer mellem automatiske forsoeg. Ved foerste aktivering efter kl. 04 kan den sendes ved naeste cron-koersel. Den manuelle afsendelse indgaar ikke i den nye automatiske taeller.
+
+Fjern variablens vaerdi for at slaa funktionen fra. Se docs/OPDATERING-0.8.112.md for registrering og fejlkontrol.
+
+488 tests bestaaet. Automatikken er endnu ikke fysisk afproevet.

@@ -1,4 +1,4 @@
-# Pejlo API – 0.8.111
+# Pejlo API – 0.8.112
 
 Opdateret 3. december 2026. Cloudflare Worker ESM med D1-binding `DB`, native fetch, Web Crypto og den anvendte Web Push-afhængighed. Firebase bruges til tokenvalidering, ikke som det aktuelle profillager efter D1-overførsel. Denne oversigt erstatter den tidligere beskrivelse med kun ejeradgang, UTC-dag og uden deling/kommandoer.
 
@@ -76,3 +76,7 @@ Oprydningen efter hver signeret trackerstatus søger nu i et indeks på tracker,
 Indekserne oprettes automatisk med CREATE INDEX IF NOT EXISTS i de eksisterende skemafunktioner, når de relevante funktioner bruges. Ingen manuel SQL eller ny database er nødvendig. Eksisterende data, 90-dages opbevaring, ejer-/kildeafgrænsning, hvilebetingelser, alarmer og opdateringsintervaller bevares. Indekser kræver lidt ekstra lager og indeksopdateringer ved skrivning.
 
 Kontrol: 480 tests bestået, herunder opgradering af en eksisterende tabel med 20.000 rapporter, udløbsgrænser og adskillelse mellem ejere/trackere. EXPLAIN QUERY PLAN bekræfter datosøgning ved oprydning og ordnede opslag uden ekstra sortering for hvile/ugeplan/påsat-log. En lokal SQLite-måling af en oprydning uden udløbne rækker faldt fra 140.020 til 28 VM-instruktioner. VM-instruktioner er ikke Cloudflares rows_read; den faktiske reduktion i D1 kan først måles efter udgivelse. Dagens allerede optalte forbrug forsvinder ikke ved opdateringen.
+
+## Daglig UTC-kommando – 0.8.112
+
+Den afprøvede F142=00-kommando kan sendes automatisk til Loui én gang dagligt via eksisterende minut-cron, tidligst kl. 04 dansk tid og med mindst 24 timer mellem automatiske forsøg. Funktionen aktiveres særskilt med Cloudflare-variablen `PEJLO_UTC_DEVICES=080608317309`; den kræver online tracker og UTC i Traccar. Afsendelse registreres, men er ikke det samme som en bekræftet hardwareændring. Se [opsætning og kontrol](../../docs/OPDATERING-0.8.112.md).

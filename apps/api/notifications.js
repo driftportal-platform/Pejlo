@@ -1,4 +1,5 @@
 import {runRestSessions} from './rest-session.js';
+import {runUtcMaintenance} from './utc-maintenance.js';
 import {runPositionRefresh} from './position-refresh.js';
 import {runBatteryAutomation} from './battery-management.js';
 import {resolveTraccarEnv} from './server-config.js';
@@ -53,7 +54,8 @@ export async function runNotifications(env,fetcher=fetch){
    ()=>processNotifications(env,tracked,stats,base),
    ()=>runBatteryAutomation(env,tracked,base),
    ()=>runPositionRefresh(env,tracked,base),
-   ()=>runRestSessions(env,tracked,base)
+   ()=>runRestSessions(env,tracked,base),
+   ()=>runUtcMaintenance(env,tracked,base)
   ])try{await job();}catch{stats.errors++;}
   if(stats.errors||stats.upstreamErrors)status='partial';
  }

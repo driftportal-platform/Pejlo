@@ -20,7 +20,7 @@ Ret routerens portmål til den korrekte lokale serveradresse. Behold offentlig D
 2. Installer og gendan efter den konkrete servers dokumentation. Gendan proxy, DNS, certifikater og relevante portregler. Behold tracker-ID inklusive første nul.
 3. Kontrollér trackerens faktiske destinationsnavn/port og nyt API-token på den nye server. Et token fra en anden Traccar-installation er ikke automatisk gyldigt.
 4. Test forbindelsen under Systemadmin → Traccar-forbindelse og aktivér det testede valg. Et aktivt D1-servervalg har forrang for Cloudflare-fallback.
-5. Kontrollér pakkens rå tid, afkodet fixTime, serverTime, satellitter og gyldighed. Den senest dokumenterede fungerende tidszone for Q8_H er Asia/Shanghai efter UTC+8-pakker; genbekræft mod aktuelle pakker frem for at kopiere en gammel UTC-rettelse.
+5. Kontrollér pakkens rå tid, afkodet fixTime, serverTime, satellitter og gyldighed. Q8_H har skiftet mellem rå UTC og rå UTC+8 i de observerede logs. UTC fungerede efter rettelsen 1. december. Den 4. december sendte trackeren igen rå UTC+8; samme morgen blev trackerens egen F142 ændret fra 08 til 00, mens Traccar blev på UTC. Kvittering, aflæsning og nye positioner bekræftede rettelsen kl. 08.01–08.04. Denne kombination skal bevares ved gendannelse, men er endnu ikke afprøvet efter fysisk genstart/opladning. Se [tidszonegennemgangen](TIDSZONE-GENNEMGANG-2026-12-04.md), og vælg ikke tidszone alene ud fra en gammel vejledning.
 6. Afprøv app, historik, Wi-Fi, push, Find-udløb og hvilekontrol. Bevar minut-cron og godkendte tracker-ID'er. Nogle lagrede politikker og filtre er kildeopdelt; kontroller dem efter aktivering.
 
 ## Det flyttes ikke af en adresseændring

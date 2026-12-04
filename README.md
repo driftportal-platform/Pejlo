@@ -1,10 +1,14 @@
-# Pejlo 0.8.111
+# Pejlo 0.8.112
 
-PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **3. december 2026** til kodeversion **0.8.111**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
+PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **3. december 2026** til kodeversion **0.8.112**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
 
 ## Databaseoptimering – 0.8.111
 
 Indekser til statusoprydning og hvilehistorik reducerer unødige D1-gennemlæsninger uden at sænke opdateringsfrekvensen. Oprettes automatisk ved brug efter udgivelse. [Test og opdatering](docs/OPDATERING-0.8.111.md).
+
+## Daglig UTC-kommando – 0.8.112
+
+Valgfri daglig afsendelse af den fysisk afprøvede F142=00-kommando til Loui via eksisterende minut-cron. Aktiveres særskilt med PEJLO_UTC_DEVICES. [Opsætning og begrænsninger](docs/OPDATERING-0.8.112.md).
 
 ## Start her
 
