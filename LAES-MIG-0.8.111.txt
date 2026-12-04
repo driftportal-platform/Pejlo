@@ -1,0 +1,9 @@
+Pejlo 0.8.111
+
+Pakke over 0.8.110. Upload filerne med samme mapper til roden af det normale GitHub-repository. Udgiv web og API sammen via det eksisterende build.
+
+Nye databaseindekser oprettes automatisk ved brug efter udgivelse. Ingen manuel SQL eller ny database. Bevar kortnøgle, D1-binding, cron og secrets.
+
+480 tests bestået. Den faktiske besparelse i D1 skal kontrolleres efter udgivelse. Dagens allerede optalte forbrug nulstilles ikke af rettelsen.
+
+Læs docs/OPDATERING-0.8.111.md.

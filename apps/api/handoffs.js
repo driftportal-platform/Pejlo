@@ -9,6 +9,7 @@ export const ensureHandoffs = db => once(db, 'handoffs', async () => {
     until_ms INTEGER NOT NULL, ended_at INTEGER, position TEXT
   )`).run();
   await db.prepare('CREATE INDEX IF NOT EXISTS pejlo_handoffs_tracker ON pejlo_handoffs(identifier,owner_uid,id)').run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS pejlo_handoffs_retention ON pejlo_handoffs(started_at)').run();
 });
 
 const scope = 'identifier=? AND owner_uid=(SELECT owner_uid FROM trackers WHERE identifier=?)';
@@ -60,3 +61,4 @@ export async function handoffAPI(db, identifier, account, access, input, now = D
     canStart: access.owner || access.role === 'editor', serverTime: now
   };
 }
+

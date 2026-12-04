@@ -1,6 +1,6 @@
-# Pejlo brugervejledning – 0.8.110
+# Pejlo brugervejledning – 0.8.111
 
-Opdateret 3. december 2026. Skærmbilleder og gamle versionsnoter kan vise tidligere menuer. Denne vejledning beskriver kodeversion 0.8.110; kontrollér versionen i den app, du har åbnet.
+Opdateret 3. december 2026. Skærmbilleder og gamle versionsnoter kan vise tidligere menuer. Denne vejledning beskriver kodeversion 0.8.111; kontrollér versionen i den app, du har åbnet.
 
 ## Konto og profil
 

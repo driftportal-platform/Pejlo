@@ -12,6 +12,10 @@ export function ensureRest(db){return once(db,'rest-estimates',async()=>{
   'CREATE TABLE IF NOT EXISTS pejlo_rest_wear(identifier TEXT NOT NULL,owner_uid TEXT NOT NULL,profile_id TEXT NOT NULL,revision INTEGER NOT NULL,at INTEGER NOT NULL,worn INTEGER NOT NULL,PRIMARY KEY(identifier,owner_uid,profile_id,revision))',
   'CREATE TABLE IF NOT EXISTS pejlo_rest_reports(identifier TEXT NOT NULL,source TEXT NOT NULL,owner_uid TEXT NOT NULL,profile_id TEXT NOT NULL,at INTEGER NOT NULL,kind TEXT NOT NULL,charging INTEGER,motion INTEGER,PRIMARY KEY(identifier,source,owner_uid,profile_id,at,kind))'
  ])await db.prepare(sql).run();
+ // Retention runs for every signed report. The report primary key has source
+ // before owner/time, so it cannot bound this cross-source retention query.
+ await db.prepare('CREATE INDEX IF NOT EXISTS pejlo_rest_reports_retention ON pejlo_rest_reports(identifier,owner_uid,at)').run();
+ await db.prepare('CREATE INDEX IF NOT EXISTS pejlo_rest_wear_time ON pejlo_rest_wear(identifier,owner_uid,profile_id,at,revision)').run();
 });}
 
 export function wearStatement(db,profile,owner,revision,at,serialized){

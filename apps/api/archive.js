@@ -2,6 +2,7 @@ import {once} from './schema.js';
 export const ensureArchive=db=>once(db,'archive',async()=>{
  await db.prepare('CREATE TABLE IF NOT EXISTS pejlo_alarm_history(id TEXT PRIMARY KEY,identifier TEXT NOT NULL,uid TEXT NOT NULL,kind TEXT NOT NULL,payload TEXT NOT NULL,created_at INTEGER NOT NULL,fix_time INTEGER,area TEXT,push_status TEXT NOT NULL)').run();
  await db.prepare('CREATE INDEX IF NOT EXISTS pejlo_alarm_history_user ON pejlo_alarm_history(uid,identifier,created_at,id)').run();
+ await db.prepare('CREATE INDEX IF NOT EXISTS pejlo_alarm_history_retention ON pejlo_alarm_history(created_at)').run();
 });
 export async function archiveEvent(db,{id,identifier,uid,kind,payload,createdAt=Date.now(),fixTime=null,area=null,status='pending'}){
  await ensureArchive(db);
@@ -14,3 +15,4 @@ export async function listAlarms(db,identifier,uid,before=Date.now()+1,beforeId=
  const page=rows.results.slice(0,100),last=page.at(-1);
  return {events:page.map(r=>({...r,payload:JSON.parse(r.payload),area:r.area?JSON.parse(r.area):null})),next:rows.results.length>100?{before:last.created_at,beforeId:last.id}:null};
 }
+

@@ -1,6 +1,10 @@
-# Pejlo 0.8.110
+# Pejlo 0.8.111
 
-PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **3. december 2026** til kodeversion **0.8.110**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
+PWA til GPS-trackere med personligt login, profiler, kort, Find, historik, familiedeling, områdebeskeder og registreret hvile. Dokumentation opdateret **3. december 2026** til kodeversion **0.8.111**. Versionsnummeret i den udgivne app afgør, hvilken kode der faktisk kører.
+
+## Databaseoptimering – 0.8.111
+
+Indekser til statusoprydning og hvilehistorik reducerer unødige D1-gennemlæsninger uden at sænke opdateringsfrekvensen. Oprettes automatisk ved brug efter udgivelse. [Test og opdatering](docs/OPDATERING-0.8.111.md).
 
 ## Start her
 

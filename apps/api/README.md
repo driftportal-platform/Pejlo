@@ -1,4 +1,4 @@
-# Pejlo API – 0.8.109
+# Pejlo API – 0.8.111
 
 Opdateret 3. december 2026. Cloudflare Worker ESM med D1-binding `DB`, native fetch, Web Crypto og den anvendte Web Push-afhængighed. Firebase bruges til tokenvalidering, ikke som det aktuelle profillager efter D1-overførsel. Denne oversigt erstatter den tidligere beskrivelse med kun ejeradgang, UTC-dag og uden deling/kommandoer.
 
@@ -68,3 +68,11 @@ Upload pakken over 0.8.102 som normalt, med web og API sammen. Bevar MapTiler-n�
 0.8.108 retter visning af satellitdata og opladningsstatus. Der ændres ikke trackerkommandoer eller serveropsætning. Se OPDATERING-0.8.108.md.
 
 0.8.109 giver API og web adgang til statuslæserens eksplicitte opladningsflag med original måletid. Korte rapporter fornyer ikke alderen. Ingen nye trackerkommandoer.
+
+## Færre D1-læsninger – 0.8.111
+
+Oprydningen efter hver signeret trackerstatus søger nu i et indeks på tracker, ejer og tidspunkt. Det tidligere primærindeks havde kilde før ejer/tid og gennemgik derfor trackerens bevarede historik for hver oprydning. Der er også tilføjet datoindekser til alarmarkivets og overdragelsernes oprydning samt ordnede profilindekser til hvilehistorik, seneste ugeplan og påsat/afmonteret-log.
+
+Indekserne oprettes automatisk med CREATE INDEX IF NOT EXISTS i de eksisterende skemafunktioner, når de relevante funktioner bruges. Ingen manuel SQL eller ny database er nødvendig. Eksisterende data, 90-dages opbevaring, ejer-/kildeafgrænsning, hvilebetingelser, alarmer og opdateringsintervaller bevares. Indekser kræver lidt ekstra lager og indeksopdateringer ved skrivning.
+
+Kontrol: 480 tests bestået, herunder opgradering af en eksisterende tabel med 20.000 rapporter, udløbsgrænser og adskillelse mellem ejere/trackere. EXPLAIN QUERY PLAN bekræfter datosøgning ved oprydning og ordnede opslag uden ekstra sortering for hvile/ugeplan/påsat-log. En lokal SQLite-måling af en oprydning uden udløbne rækker faldt fra 140.020 til 28 VM-instruktioner. VM-instruktioner er ikke Cloudflares rows_read; den faktiske reduktion i D1 kan først måles efter udgivelse. Dagens allerede optalte forbrug forsvinder ikke ved opdateringen.
